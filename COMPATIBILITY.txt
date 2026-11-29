@@ -1,3 +1,10 @@
+DAYLOG v156 iOS upper safe-area compatibility
+=============================================
+- iOS touch browsers only: add a top offset of `max(16px, env(safe-area-inset-top, 0px))` to the existing app-shell top padding. Narrow-screen and wider-screen base spacing remains 18px and 28px, respectively.
+- The brand/logo/tagline/date header and subsequent page content move downward together; no fixed-position timer behavior, scrolling logic, controls, persistent settings, records, data format v6, localStorage key `daylog.data.v3`, JSON import/export/merge behavior, or timer/routine/analysis calculations are changed.
+- Non-iOS platforms remain on the original layout. PWA cache `daylog-ios-header-safe-offset-v156`; v155 registered for legacy cache cleanup. Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+- Physical iOS Safari and installed-PWA testing remain unperformed; actual system blur boundaries can vary by OS/device presentation.
+
 DAYLOG v155 final stability compatibility
 ==========================================
 - No feature or data-schema changes. Data format remains v6; localStorage key remains `daylog.data.v3`; JSON backup and session-merge formats remain unchanged.

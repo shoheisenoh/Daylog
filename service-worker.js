@@ -1,8 +1,9 @@
-const CACHE_NAME = 'daylog-final-stability-v155';
+const CACHE_NAME = 'daylog-ios-header-safe-offset-v156';
 const CACHE_PREFIX = 'daylog-complete-';
 // Older DAYLOG builds used different names. Delete only these known cache IDs;
 // Cache Storage is origin-wide, so a broad 'daylog-' prefix could affect another app.
 const LEGACY_DAYLOG_CACHES = new Set([
+  'daylog-final-stability-v155',
   'daylog-cycle-routine-collapsed-stock-v154',
   'daylog-toast-ui-removed-v153',
   'daylog-immersive-controls-stacked-width-refined-v152',

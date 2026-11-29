@@ -1,3 +1,11 @@
+DAYLOG v156 iOS header safe-area spacing audit
+=============================================
+- Based on the supplied 2048×1423 screenshot, adjusted only the top spacing for iOS touch browsers so the app header and page content begin farther below the system status-bar blur region.
+- CSS is scoped to `@media (any-pointer: coarse)` と `@supports (-webkit-touch-callout: none)` の組み合わせ. It adds `max(16px, env(safe-area-inset-top, 0px))` to the existing `.app-shell` top padding (28px tablet/desktop baseline, 18px narrow-screen baseline). If safe-area inset is larger than 16px, its full value is respected; otherwise a 16px minimum offset is used.
+- The header, timer card and subsequent page sections move together in normal document flow. Immersive timer fixed positioning, inner section spacing, controls, data, and all event handlers remain unchanged. Non-iOS layout remains unchanged.
+- HTML app-version marker updated to 156; PWA cache is `daylog-ios-header-safe-offset-v156`; v155 cache is registered for targeted cleanup. Standalone HTML and PWA `index.html` are byte-identical.
+- Physical iOS Safari/installed PWA could not be used in this environment; the actual system blur boundary was not measured on hardware. CSS and layout behavior are checked in a simulated responsive browser.
+
 DAYLOG v155 final stability audit
 =================================
 - Functional code, UI, storage schema and calculation behavior are unchanged from v154. Added only a non-functional HTML application-version marker and advanced the PWA cache identifier.

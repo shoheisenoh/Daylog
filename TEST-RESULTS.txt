@@ -1,4 +1,4 @@
-# DAYLOG v155 — 最終安定化テスト結果
+# DAYLOG v156 — iOS上部レイアウト調整テスト結果
 
 ## 実施した検査
 
@@ -7,6 +7,9 @@
 | HTML／埋め込みJavaScript構文 | 合格 |
 | CSS構文解析 | 合格（パーサーエラー0件） |
 | Service Worker JavaScript構文 | 合格 |
+| iOS向けセーフエリア／上余白CSS | 合格（構文・条件式・幅別適用を確認） |
+| iOS上余白のレイアウト検査 | 合格（16px最小、safe-area insetが大きい場合はその値を使用） |
+| iOS以外の上部レイアウト | 変更なし（iOS専用条件内に限定） |
 | HTML内の重複ID | 0件 |
 | 起動時・主要操作後のJavaScript例外／console.error | 0件 |
 | タイマー開始・一時停止・再開・終了 | 合格 |
@@ -30,6 +33,8 @@
 | ZIP構成・CRC | 20ファイルすべて合格 |
 
 ## 検証方法と制限
+- 添付スクリーンショットの原寸2048×1423pxを確認。上端のシステムステータス表示とDAYLOGヘッダーの位置関係を踏まえ、iOSタッチ端末でのみ上部余白を追加するCSSを実装。CSS条件が無効な環境では元の配置を維持する。
+- 実機iOS Safari／PWAのぼかし範囲は直接計測できていないため、`env(safe-area-inset-top)` を尊重しつつ最低16pxの追加オフセットを設ける保守的な調整とした。実機確認時には端末の表示状態により追加調整が必要な可能性がある。
 
 - UI操作はheadless ChromiumでHTMLをインメモリ文書として読み込み実施。アプリ本体の操作とレスポンシブCSSを検査した。
 - localStorageの読み書き、破損データ、旧形式移行、保存容量不足はStorageモックを使った。
@@ -39,6 +44,6 @@
 ## 変更範囲
 
 - データ形式v6、保存キー `daylog.data.v3`、記録・設定・JSON形式は変更なし。
-- アプリ機能や計算ロジックの変更なし。
-- HTMLに `application-version=155` の非機能メタデータを追加。
-- PWAキャッシュ名を `daylog-final-stability-v155` に更新し、v154のDAYLOGキャッシュを既知の旧キャッシュとして登録。
+- アプリ機能・データ形式・計算ロジックの変更なし。iOSタッチ端末の `.app-shell` 上余白のみ調整。
+- HTMLに `application-version=156` を設定。
+- PWAキャッシュ名を `daylog-ios-header-safe-offset-v156` に更新し、v155のDAYLOGキャッシュを既知の旧キャッシュとして登録。
