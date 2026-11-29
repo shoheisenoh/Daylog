@@ -1,3 +1,69 @@
+DAYLOG v155 final stability compatibility
+==========================================
+- No feature or data-schema changes. Data format remains v6; localStorage key remains `daylog.data.v3`; JSON backup and session-merge formats remain unchanged.
+- Existing timer, immersive layout, analysis filters, daily routines and periodic-stock behavior are preserved. The v154 collapsed stock badge uses the same stock values as the expanded meter.
+- Final automated regression pass covered timer lifecycle, immersive Escape exit, theme switching, daily and periodic routine interactions, analysis disclosures, JSON export/import, invalid JSON rejection, same-backup merge deduplication, v5→v6 migration, corrupt-storage recovery and simulated quota-failure rollback.
+- Service Worker cache is `daylog-final-stability-v155`; the known v154 DAYLOG cache is removed on activation. Cache cleanup remains restricted to DAYLOG-specific names and the existing `daylog-complete-` namespace; unrelated application caches are preserved.
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+- Browser automation used a headless Chromium in-memory HTML document because direct navigation to local/network origins is restricted in this execution environment. Storage and Service Worker tests use controlled mocks. Physical iPhone/iPad Safari, installed PWA and real device offline behavior are not claimed.
+
+DAYLOG v153 compatibility
+=========================
+- Removed the transient bottom toast notification UI: its fixed-position DOM element, visual CSS, responsive toast styling, and immersive z-index override are removed. Existing showToast call sites are retained through a no-op shim, so operation, validation, save, timer, and data logic are not changed.
+- No visible bottom operation log appears after actions. Existing dialogs, inline form validation/focus behavior, loading progress UI, and persistent page content are unchanged.
+- Data format v6, localStorage key `daylog.data.v3`, analysis/routine settings, saved preferences, session records, timer calculations, and JSON backup/merge formats are unchanged.
+- PWA Service Worker cache: `daylog-toast-ui-removed-v153`; v152 is registered as a known legacy DAYLOG cache.
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+
+DAYLOG v152 compatibility
+=========================
+- Applies only to `.timer-card.is-immersive .timer-controls`: stacked narrow-screen layout cap reduced to 240px; adaptive two-column wide layout cap remains 350px. Width remains fluid below the maximum.
+- Existing 460px usable-container-content breakpoint and 500px viewport fallback remain unchanged.
+- Button heights, internal padding, typography, gaps, DOM order, IDs, event handlers, hidden/disabled behavior, ordinary timer layout, saved preferences, storage keys, data format v6, session records, JSON backup, timer calculations, routines and analysis behavior are unchanged.
+- PWA Service Worker cache: `daylog-immersive-controls-stacked-width-refined-v152`; v151 is registered as a known legacy DAYLOG cache.
+- Standalone HTML and PWA `index.html` are byte-identical.
+
+DAYLOG v151 compatibility
+=========================
+- Applies only to `.timer-card.is-immersive .timer-controls`: stacked layout cap 260px; adaptive two-column (label + start, or end + pause/resume) layout cap 350px. Widths remain fluid below their maximums.
+- Existing 460px usable container-width breakpoint is unchanged; browsers without container-query support retain the 500px viewport fallback.
+- Button heights, internal padding rules, typography, gaps, DOM order, IDs, event handlers, hidden/disabled behavior, regular timer layout, saved preferences, storage keys, data format v6, session records, JSON backup, timer calculations, routines and analysis behavior are unchanged.
+- PWA Service Worker cache: `daylog-immersive-controls-width-refined-v151`; v150 is registered as a known legacy DAYLOG cache.
+- Standalone HTML and PWA `index.html` are byte-identical.
+
+DAYLOG v150 compatibility
+=========================
+- Applies only to `.timer-card.is-immersive .timer-controls`: stacked layout cap 280px; adaptive single-row layout cap 380px. Both values remain fluid below their maximums.
+- The existing 460px container-content breakpoint is unchanged; browsers without container-query support retain the existing 500px viewport fallback.
+- Button dimensions, DOM order, IDs, event handlers, hidden/disabled behavior, regular timer layout, saved preferences, storage keys, data format v6, session records, JSON backup, timer calculations, routine and analysis behavior are unchanged.
+- PWA Service Worker cache: `daylog-immersive-controls-width-refined-v150`; v149 is registered as a known legacy DAYLOG cache.
+- Standalone HTML and PWA `index.html` are byte-identical.
+
+DAYLOG v148 compatibility
+=========================
+- The layout-only change applies only while `.timer-card.is-immersive` is active. The idle state uses two columns (label selector and start/pause button); the active state keeps the existing hidden label selector hidden and uses two columns (end and pause/resume buttons).
+- Existing controls retain their DOM order, IDs, event handlers, labels, and hidden/disabled behavior. No saved preference, storage key, data format, session record, JSON backup format, timer calculation, or routine/analysis behavior is changed.
+- Ordinary non-immersive timer layout remains unchanged.
+- PWA Service Worker cache: `daylog-immersive-controls-single-row-v148`; `daylog-timer-card-neutral-off-v147` is registered as a known legacy DAYLOG cache.
+- Standalone HTML and PWA `index.html` are byte-identical.
+
+DAYLOG v147 compatibility
+=========================
+- `ambientFollowLabel` remains the existing saved boolean. ON uses the selected/running label display color for the timer card tint and ambient artwork. OFF applies the original theme timer surface (`--timer-bg`) and border (`--line`) with no accent/label-color mix; ambient artwork uses the theme's subdued `--timer-muted` tone.
+- Existing light/dark theme tokens are reused; no new color palette, preference field, migration or storage key is added. Existing saved ON/OFF settings retain their meaning.
+- Data format v6, localStorage key `daylog.data.v3`, session records, timer state, analysis preferences, routines and JSON backup format are unchanged.
+- PWA Service Worker cache: `daylog-timer-card-neutral-off-v147`; `daylog-label-follow-toggle-fixed-v146` is registered as a known legacy DAYLOG cache.
+- Standalone HTML and PWA `index.html` are byte-identical.
+
+DAYLOG v146 compatibility
+=========================
+- The existing `ambientFollowLabel` boolean preference now controls both `--timer-label-color` (timer-card background/border tint) and `--ambient-color` (ambient illustration color). ON uses the currently selected/running label display color; OFF uses the active theme accent color.
+- The existing setting value is retained and continues to be read by `normalizeSettings`; no migration or new storage field is required. A missing field retains the established default (ON).
+- The switch visual state now follows the checked state for both ON and OFF. The existing change handler continues to save then rerender the timer.
+- Data format v6, localStorage key `daylog.data.v3`, session records, timer state, analysis preferences, routines and JSON backup format are unchanged.
+- PWA Service Worker cache: `daylog-label-follow-toggle-fixed-v146`; `daylog-final-stability-v145` is registered as a known legacy DAYLOG cache.
+- Standalone HTML and PWA `index.html` are byte-identical.
+
 DAYLOG v145 compatibility
 =========================
 - Data format remains v6; localStorage key remains `daylog.data.v3`. Routine item/check structures, `routines.resetTime`, session history, analysis preferences, and JSON backup format are unchanged.
@@ -123,4 +189,19 @@ DAYLOG v116
 - UI-only CSS stacking change: the translucent selected-row frame is behind the time labels; wheel content remains above it.
 - The wheel window owns the surface background; the scroll layer is transparent. Fade masks remain above the text.
 - Data format v6, localStorage key daylog.data.v3, JSON backup format, gestures, inertia, snapping, and save logic are unchanged.
+- Standalone HTML and PWA index.html are byte-identical.
+
+
+DAYLOG v149
+- Full-screen timer control layout responds to the timer card's usable content width: stacked controls below 460 CSS px; a single row at or above 460 CSS px.
+- The stacked control group is capped at 300px; the horizontal group is capped at 420px. Safe-area and card padding are excluded by the container-query measurement. Browsers without container-query support use a 500px viewport-width fallback.
+- Uses CSS Grid, CSS container queries where supported, and an @supports fallback. No JavaScript, storage, data-format, or backup-format changes.
+- Standalone HTML and PWA index.html are byte-identical.
+
+
+DAYLOG v154
+- Presentation-only addition: collapsed periodic-task rows show current stock / maximum stock in a compact numeric badge.
+- The value uses the same existing stock token count and maxRoutineStock calculation as the expanded meter.
+- Zero stock is displayed as `0/max` and receives a subdued warning color.
+- No storage, schema, JSON backup, timer, expiration, streak, or completion logic changes.
 - Standalone HTML and PWA index.html are byte-identical.

@@ -1,3 +1,54 @@
+DAYLOG v155 final stability audit
+=================================
+- Functional code, UI, storage schema and calculation behavior are unchanged from v154. Added only a non-functional HTML application-version marker and advanced the PWA cache identifier.
+- Automated Chromium interaction coverage: timer start/pause/resume/stop; immersive open/Escape close; theme round trip; cycle task initial stock, record and quota decrements, expanded-state retention; daily checklist; analysis disclosures; JSON export/import; invalid JSON rejection; repeated backup merge deduplication; 14 responsive widths from 320px to 1440px in both idle and active timer states (28 combinations).
+- Storage fixtures: legacy v5→v6 migration; corrupted JSON recovery-copy retention; simulated QuotaExceededError ensures replacement import does not swap the in-memory candidate or overwrite existing data.
+- Structural checks: no duplicate static HTML IDs; embedded JS and Service Worker syntax pass; CSS parser reports no errors; manifest JSON valid; icons and app-shell resources exist; 20-file archive CRC and standalone/PWA HTML byte parity pass.
+- Service Worker mock: v154 cache removal, `daylog-complete-` cleanup, unrelated cache retention and offline navigation fallback pass.
+- Browser automation used `page.set_content()` and mock Storage; Service Worker executed in a controlled Node VM. These are not physical iOS/PWA tests.
+
+DAYLOG v152 audit: reduced only the stacked immersive timer control group maximum width from 260px to 240px. The wide-layout 350px cap, 460px usable-container breakpoint, controls, event wiring, data, storage and timer logic remain unchanged.
+
+DAYLOG v151 audit: reduced only the maximum width of the full-screen timer control group (stacked 280→260px; two-column 380→350px). The 460px usable-container breakpoint and all timer functionality, data, and settings remain unchanged.
+
+DAYLOG v150 immersive timer control width refinement audit
+===========================================================
+- Reduced the centered immersive control strip maximum width from 300px to 280px for the stacked two-row layout and from 420px to 380px for the adaptive one-row layout.
+- Preserved the 460px container-content breakpoint, the 0.9fr/1.1fr one-row column ratio, spacing, control sizing, safe-area handling and all event wiring.
+- Narrow devices retain centered controls with more side breathing room; wider devices retain the single-row arrangement with a less stretched control group.
+- Only the immersive timer control strip width caps and PWA cache metadata changed. No DOM, data, storage, timer logic, or settings changes.
+- No data migration or new setting is introduced.
+- PWA cache version is `daylog-immersive-controls-width-refined-v150`; v149 is explicitly registered as a known legacy cache.
+- HTML standalone and PWA entry point are byte-identical.
+
+DAYLOG v148 immersive timer one-row layout audit
+==================================================
+- The small-screen immersive rule `.timer-card.is-immersive .label-picker { flex-basis: 100%; ... }` forced the label selector onto its own line because the parent `.timer-controls` wrapped flex items. v148 overrides this only within immersive mode.
+- Idle immersive controls now use two minmax(0,1fr) columns. During an active session the existing UI hides the label selector, so the two visible end/pause controls use two equal minmax(0,1fr) columns. Button minimum widths are reset only within the immersive timer so the grid can shrink without overflowing.
+- A 380px max-width preserves the centered compact control treatment on wide displays. Narrow buttons reduce inline padding and font size while the label text continues to ellipsize.
+- Ordinary timer layout, DOM, event handlers, storage, timers, records and all application calculations remain unchanged.
+- No data migration or new setting is introduced.
+- PWA cache version is `daylog-immersive-controls-single-row-v148`; the previous v147 cache is explicitly registered as a known legacy cache.
+- HTML standalone and PWA entry point are byte-identical.
+
+DAYLOG v147 timer neutral OFF palette audit
+===========================================
+- v146 OFF still mixed the global theme accent into the timer card, which could look red/warm rather than neutral. OFF now uses the exact theme timer surface token `--timer-bg` and border token `--line`; its ambient artwork uses `--timer-muted`.
+- Added an explicit `.ambient-label-following` state class so the neutral OFF surface is applied as a complete background/border state. ON retains the existing label display-color mix.
+- Updated the switch helper text to describe the neutral theme-original OFF appearance.
+- Existing `ambientFollowLabel` preference and event/save/render flow are retained. No new setting, migration, storage field, schema, session, routine, analysis, timer logic or backup change.
+- Playwright verified exact OFF background/border token equality in light and dark themes, red/blue label independence while OFF, and label tint restoration while ON. Responsive widths 320/360/375/390/430/768/1024 had no horizontal overflow; no page errors were observed.
+- PWA cache: `daylog-timer-card-neutral-off-v147`; v146 cache registered as legacy. Standalone HTML and PWA index are byte-identical.
+
+DAYLOG v146 toggle correction audit
+====================================
+- Regression verification: Chromium confirmed ON applies the label color to timer card and ambient artwork, OFF restores theme accent on both, and the switch track reflects each state. Saved OFF preference restored on a fresh page; light/dark themes and independent ambient-animation OFF behavior passed. No runtime errors; no horizontal overflow at 320/360/375/390/430/768/1024px.
+- Static/package verification: inline JS and Service Worker syntax, CSS parse, manifest parse, all 15 precache paths, HTML parity and 20-file ZIP CRC passed. Persistent browser-profile storage and physical iPhone/iPad Safari remain unverified.
+- Corrected the label-color follow switch so its OFF state now resets both the timer-card background/border tint and ambient illustration color to the current theme accent. ON state applies the selected/running label display color to both.
+- Added checked-state visual rules for `#ambientFollowLabel`, matching the existing ambient-animation switch treatment. Updated its explanatory copy to describe the timer card and background artwork.
+- The existing `change` handler already persisted `data.settings.ambientFollowLabel` and called `renderTimer`; it was retained. The existing preference remains the sole source of truth.
+- No data migration, storage schema, session data, routine data, analysis logic, timer calculation, or backup format changes.
+
 DAYLOG v145 final stability audit
 =================================
 - Fixed a startup display defect in the daily-reset time wheel. The wheel is nested inside collapsed settings disclosures; while hidden, browsers report scrollTop=0. The old synchronization path painted this zero position over the stored/default 05:00 value. The updated path keeps the normalized data value authoritative and paints wheel state only when both wheel viewports are laid out.
@@ -152,3 +203,28 @@ See TEST-RESULTS.txt for checks performed.
 - Kept Analysis target and Chart display together and directly accessible outside the two disclosures.
 - Date disclosure summary reflects the selected period, including a custom date range. Special-filter summary reflects weekday and label conditions.
 - Existing analysis preferences, weekday/label filters, aggregation logic, and backup data format remain unchanged.
+
+
+## v149 — Immersive timer responsive control layout
+
+Scope: CSS layout only.
+
+- Narrow available card widths use a centered, single-column control stack with a 300px maximum width.
+- When the card content box is at least 460px wide, controls switch to a two-column, single-row layout capped at 420px. Container queries account for safe-area and card padding.
+- Older browsers without container query support receive a viewport-width fallback at 500px.
+- Existing label, start, stop, pause and resume elements and their event handlers are unchanged.
+- App data schema v6, localStorage key, JSON backup format, timer calculations, and PWA assets are unchanged except Service Worker cache versioning.
+
+
+DAYLOG v154 audit — collapsed periodic stock count
+
+Scope: periodic-task collapsed-row presentation only.
+
+- The collapsed <summary> displays the existing current stock count and computed maximum as a compact numeric badge (current/max).
+- The badge is derived from the exact stock/max values already used by the expanded stock meter; no duplicate stock calculation or state was introduced.
+- Empty stock (0) remains visible and receives a muted low-stock treatment. Accessible label and title expose the full count.
+- Existing streak badge, disclosure behavior, task ordering, stock expiry, quota actions and record actions remain unchanged.
+- Data schema v6, localStorage key, JSON backup format, session data and routine calculations are unchanged.
+- Service Worker cache is v154 and registers the known v153 cache for cleanup.
+
+See TEST-RESULTS.txt for executed checks.

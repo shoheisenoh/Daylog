@@ -1,3 +1,87 @@
+# DAYLOG v155 — 最終安定化リリース
+
+- 機能追加やデータ形式変更は行わず、v154を基準に既存機能の回帰確認とPWA更新経路を検証。
+- タイマー開始・一時停止・再開・終了、全画面表示とEscape解除、ライト／ダーク切替、周期タスク追加とストック増減、毎日タスクのチェック、分析画面、JSON書き出し・置き換え読み込み・不正JSON拒否、同一バックアップ合成時の重複排除をChromiumで操作確認。
+- 破損した保存JSONの回収コピー作成、旧v5データからv6への移行、保存容量不足時に読み込み候補をメモリへ反映しないことを模擬Storageで検証。
+- 320〜1440pxの14画面幅×開始前／計測中の2状態（計28組）で全画面タイマーの横幅・一列／二段切替・ページ横はみ出しを検査。
+- Service Workerの構文、キャッシュ導入・旧DAYLOGキャッシュ整理・別アプリキャッシュ保護・オフライン時のindex.htmlフォールバックを分離した模擬環境で検証。
+- データ形式v6、保存キー `daylog.data.v3`、JSONバックアップ／合成形式、タイマー・分析・周期ストック計算ロジックは変更なし。
+- PWAキャッシュ名: `daylog-final-stability-v155`。v154を既知の旧DAYLOGキャッシュとして登録。単体HTMLとPWA `index.html` はバイト一致。
+- ブラウザ操作はインメモリHTML文書で実施。Service Workerは模擬実行であり、実機Safari・インストール済みPWA・実機オフライン起動は未確認。
+
+---
+
+# DAYLOG v153 — 画面下部の一時ログ通知を削除
+
+- 操作後に画面下部へ一時表示されていた小さなトースト通知を削除。通知用DOM、固定表示CSS、スマホ向け折り返しCSS、全画面時の重なり順指定を除去。
+- 既存処理内の通知呼び出しは安全なno-op関数に置き換え、計測・保存・入力検証・JSON入出力・分析・日課などの処理ロジックは維持。
+- 確認ダイアログ、読み込み進捗表示、画面内の通常表示・フォームのフォーカス挙動は変更なし。
+- データ形式v6、保存キー `daylog.data.v3`、設定、記録、JSONバックアップ形式は変更なし。
+- PWA Service Worker cache: `daylog-toast-ui-removed-v153`。v152 cacheを既知の旧DAYLOG cacheとして登録。
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+
+---
+
+# DAYLOG v152 — 全画面タイマーの縦2段配置をさらにコンパクト化
+
+- 全画面タイマーの縦2段配置（狭い画面）の操作欄最大幅を260pxから240pxへ20px縮小。横1段配置の最大幅350pxと、実効内側幅460pxの切替条件は維持。ボタン群を中央にまとめ、左右の余白を増やす。
+- 縦2段時の各操作コントロールは操作欄幅に合わせて縮小し、既存のタッチ高さ・文字サイズ・ボタン内余白は維持。
+- 変更は全画面タイマーの縦2段操作欄の最大幅のみ。DOM、イベント、通常タイマー画面、タイマー処理、保存データ、分析・日課機能は変更なし。
+- データ形式v6、保存キー `daylog.data.v3`、設定キー、JSONバックアップ形式は変更なし。
+- PWA Service Worker cache: `daylog-immersive-controls-stacked-width-refined-v152`。v151 cacheを既知の旧DAYLOG cacheとして登録。
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+
+---
+
+
+# DAYLOG v150 — 全画面タイマーの操作ボタン幅を調整
+
+- 全画面タイマーの操作欄の最大幅を、狭い画面の縦2段配置では300pxから280pxへ、十分な横幅がある画面の横1段配置では420pxから380pxへ縮小。ボタン群を少し引き締め、中央配置時の左右の余白を増やす。
+- 実際に利用できる内側幅460pxを境に縦2段／横1段を切り替える既存ルールは維持。セーフエリアやカード内側余白を含む実効幅で判定。
+- ボタンの高さ・文字サイズ・間隔、DOM、操作イベント、通常タイマー画面、タイマー処理、保存データ・分析・日課機能は変更なし。
+- データ形式v6、保存キー `daylog.data.v3`、設定キー、JSONバックアップ形式は変更なし。
+- PWA Service Worker cache: `daylog-immersive-controls-width-refined-v150`。v149 cacheを既知の旧DAYLOG cacheとして登録。
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+
+---
+
+# DAYLOG v148 — 全画面タイマーの操作列を一段に統一
+
+- 全画面タイマーの「ラベル」と「計測を開始」が小さい画面で折り返されていた原因は、幅420px以下でラベル選択欄に `flex-basis: 100%` を指定していたこと。
+- 全画面タイマーの操作エリアを2列グリッドへ変更し、ラベル選択欄と開始ボタンを常に横一列に配置。操作エリアの最大幅を380pxに制限して、広い画面で不自然に引き伸ばされないようにした。
+- 計測中はラベル選択欄が隠れる既存仕様を維持し、「終了」と「一時停止／再開」の2ボタンを横一列に配置。狭い画面では文字サイズ・左右余白を調整し、ボタン内の折り返しも防止。
+- 通常画面の操作列、タイマー処理、保存データ、設定値、分析・日課機能は変更なし。
+- データ形式v6、保存キー `daylog.data.v3`、設定キー、JSONバックアップ形式は変更なし。
+- PWA Service Worker cache: `daylog-immersive-controls-single-row-v148`。v147 cacheを既知の旧DAYLOG cacheとして登録。
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+
+---
+
+# DAYLOG v147 — タイマーのラベル連動OFFをテーマ本来の配色へ修正
+
+- 「ラベルカラーに連動」をオフにしたとき、タイマーカードの背景をテーマの基準色 `--timer-bg`、枠線を `--line` に固定。アクセント色・ラベル色を混ぜず、色付き演出前のニュートラルなタイマーカード配色へ戻す。
+- 背景演出の色もラベル色／アクセント色から切り離し、テーマの控えめな `--timer-muted` を基準にする。オン時は従来どおり選択中ラベル色へ連動。
+- 説明文を実際のOFF動作に更新。設定値、切替イベント、保存処理は既存のまま。
+- ライト／ダークの既存 `--timer-bg` と `--line` を利用し、新しい色値や保存フィールドは追加しない。
+- データ形式v6、保存キー `daylog.data.v3`、設定キー、JSONバックアップ形式、タイマー計測・自動終了ロジック、ラベル色・分析・日課データは変更なし。
+- PWA Service Worker cache: `daylog-timer-card-neutral-off-v147`。v146 cacheを既知の旧DAYLOG cacheとして登録。
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+
+---
+
+# DAYLOG v146 — タイマーのラベルカラー連動スイッチ修正
+
+- 「ラベルカラーに連動」スイッチをタイマーカード全体の色制御へ統一。オンではタイマーカードの背景色・枠線と背景演出を選択中ラベルの表示色に合わせ、オフではテーマのアクセント色へ戻す。
+- これまではオフにしてもタイマーカード本体のCSS変数 `--timer-label-color` がラベル色のまま残り、枠線・背景色に反映されていた。ラベル連動設定とカード本体の色を同じ制御値に統合。
+- `ambientFollowLabel` のチェック状態に対応したスイッチON表示CSSを追加。切替時のイベント、保存、再描画、読み込み後の復元は既存処理を維持。
+- 画面説明を実際の挙動に合わせて更新。
+- 記録データ形式v6、保存キー `daylog.data.v3`、設定キー、JSONバックアップ形式、タイマー計測・自動終了ロジック、分析・日課データは変更なし。
+- Chromiumでオン／オフ、設定保存・再読み込み復元、ライト／ダーク両テーマ、背景アニメーションとの独立性を確認。320〜1024pxの7画面幅で横はみ出しなし。JS/CSS/マニフェスト/ZIP整合性検査も通過。実機iPhone Safariは未検証。
+- PWA Service Worker cache: `daylog-label-follow-toggle-fixed-v146`。v145 cacheを既知の旧DAYLOG cacheとして追加。
+- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
+
+---
+
 # DAYLOG v145 — 最終安定化・互換性修正
 
 - 日課リセット時刻ホイールが折りたたまれた設定画面内で初期化される際、非表示ホイールの `scrollTop=0` を読み取って初期時刻を00:00へ誤表示する問題を修正。
@@ -369,3 +453,26 @@ Service Workerキャッシュ名: `daylog-routine-contrast-v102`。v101キャッ
 - Kept Analysis target and Chart display together and directly accessible outside the two disclosures.
 - Date disclosure summary reflects the selected period, including a custom date range. Special-filter summary reflects weekday and label conditions.
 - Existing analysis preferences, weekday/label filters, aggregation logic, and backup data format remain unchanged.
+
+
+## DAYLOG v149 — 全画面タイマー操作欄の幅に応じた配置
+
+- 全画面タイマーの操作欄を、利用可能な内側幅に応じて縦2段／横1段に切り替えるレイアウトへ変更。
+- 狭い幅ではラベル選択と開始ボタン（計測中は終了と一時停止／再開）を縦に配置し、操作欄の最大幅を300pxに制限して左右の余白を確保。
+- 内側幅が460px以上の場合のみ横一列にし、操作欄の最大幅を420pxに制限。セーフエリアとカード内側余白を除いた実幅で判定するCSSコンテナクエリを使用し、非対応ブラウザには500px画面幅のフォールバックを用意。
+- タイマー計測、ラベル選択、保存データ、データ形式v6、バックアップ形式は変更なし。
+- PWAキャッシュ名: `daylog-immersive-controls-responsive-v149`。v148キャッシュを既知の旧キャッシュとして削除対象に追加。単体HTMLとPWA `index.html` はバイト一致。
+
+
+## DAYLOG v153 — 画面下部の一時通知を削除
+
+- 操作後に画面下部へ表示していたトースト通知UIと関連CSSを削除。既存の通知呼び出しは無表示の互換関数で受け、操作・保存・検証ロジックは維持。
+- 確認ダイアログと読み込み進捗表示は維持。
+
+## DAYLOG v154 — 折り畳み周期タスクにストック数を表示
+
+- 周期タスクの折り畳み行に、現在ストック数／最大ストック数を小さなバッジ（例: `2/3`）で表示。展開しなくても残数を確認可能。
+- ストック0回は控えめな警告色で表示。0回も `0/最大数` として明示。
+- 既存の連続記録バッジ、タスク名、省略表示、展開用シェブロンは維持。詳細内のストックメーターと同じ計算値を使用。
+- ストック計算・期限処理・周期タスク達成判定・保存形式v6・JSONバックアップ形式は変更なし。
+- PWAキャッシュ名: `daylog-cycle-routine-collapsed-stock-v154`。v153キャッシュを既知の旧キャッシュとして削除対象に追加。単体HTMLとPWA `index.html` はバイト一致。

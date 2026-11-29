@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
+  <meta name="application-version" content="155">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f1eb">
@@ -68,7 +69,9 @@
   .brand-tagline { color: var(--muted); font-size: 10px; margin-top: 3px; }
   .top-date { text-align: right; color: var(--muted); font-size: 11px; line-height: 1.6; }
   .top-date strong { display: block; color: var(--ink); font-size: 13px; font-weight: 650; }
-  .timer-card { --timer-label-color: var(--accent); --timer-card-radius: var(--radius-xl); position: relative; z-index: 2; isolation: isolate; overflow: visible; min-height: 300px; padding: 23px 24px 22px; border: 1px solid var(--line); border-color: color-mix(in srgb, var(--line) 82%, var(--timer-label-color)); border-radius: var(--timer-card-radius); background: var(--timer-bg); background: color-mix(in srgb, var(--timer-bg) 88%, var(--timer-label-color)); color: var(--timer-ink); box-shadow: var(--shadow); transition: background .48s ease, border-color .48s ease, box-shadow .35s ease; }
+  .timer-card { --timer-label-color: var(--timer-bg); --timer-card-radius: var(--radius-xl); position: relative; z-index: 2; isolation: isolate; overflow: visible; min-height: 300px; padding: 23px 24px 22px; border: 1px solid var(--line); border-color: color-mix(in srgb, var(--line) 82%, var(--timer-label-color)); border-radius: var(--timer-card-radius); background: var(--timer-bg); background: color-mix(in srgb, var(--timer-bg) 88%, var(--timer-label-color)); color: var(--timer-ink); box-shadow: var(--shadow); transition: background .48s ease, border-color .48s ease, box-shadow .35s ease; }
+  /* OFF restores the original theme timer surface, without any accent/label tint. */
+  .timer-card:not(.ambient-label-following) { border-color: var(--line); background: var(--timer-bg); }
   .timer-card::before { content: ""; position: absolute; z-index: -1; width: 260px; height: 260px; top: 40px; left: 50%; transform: translateX(-50%); border: 1px solid color-mix(in srgb, var(--timer-ink) 8%, transparent); border-radius: 50%; pointer-events: none; }
   .timer-ambient { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: calc(var(--timer-card-radius, var(--radius-xl)) - 1px); clip-path: inset(0 round calc(var(--timer-card-radius, var(--radius-xl)) - 1px)); -webkit-clip-path: inset(0 round calc(var(--timer-card-radius, var(--radius-xl)) - 1px)); pointer-events: none; opacity: 1; contain: paint; }
   /* Only a few fine streamlines remain; there is no painted river or water-surface wash. */
@@ -351,7 +354,6 @@
   .timer-card.is-immersive .timer-controls .btn { min-height: 48px; padding-inline: 22px; font-size: 13px; }
   .timer-card.is-immersive .timer-controls .btn-primary { min-width: 148px; }
   .timer-card.is-immersive .timer-controls .btn-secondary { min-width: 104px; }
-  body.timer-immersive-open .toast { z-index: 10010; }
   @media (max-width: 420px) {
     .timer-card.is-immersive { padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)); }
     .timer-card.is-immersive .timer-value { font-size: clamp(48px, 12vw, 70px); }
@@ -368,6 +370,70 @@
     .timer-card.is-immersive .timer-subtext { margin-top: 5px; }
     .timer-card.is-immersive .timer-label-trigger, .timer-card.is-immersive .timer-controls .btn { min-height: 40px; }
   }
+  /* v152: reduce only the stacked immersive control strip width; retain wide-layout cap and breakpoint. */
+  /* v149: base layout stacks controls on narrow screens; a container query
+     enables one row only when the timer card's usable inner width is ample. */
+  .timer-card.is-immersive {
+    container-type: inline-size;
+    container-name: timer-immersive-controls;
+  }
+  .timer-card.is-immersive .timer-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+    width: min(100%, 240px);
+    margin-inline: auto;
+  }
+  .timer-card.is-immersive .timer-controls .label-picker {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .timer-card.is-immersive .timer-controls .timer-label-trigger {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 12px;
+  }
+  .timer-card.is-immersive .timer-controls .btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: clamp(10px, 2vw, 16px);
+    font-size: clamp(12px, 1.6vw, 13px);
+    white-space: nowrap;
+  }
+  .timer-card.is-immersive .timer-controls .btn-primary,
+  .timer-card.is-immersive .timer-controls .btn-secondary { min-width: 0; }
+
+  /* The content box excludes safe-area and card padding, so the breakpoint
+     reflects the width actually available to the controls. */
+  @supports (container-type: inline-size) {
+    @container timer-immersive-controls (min-width: 460px) {
+      .timer-card.is-immersive .timer-controls {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: 12px;
+        width: min(100%, 350px);
+      }
+    }
+  }
+  /* Fallback for older engines without CSS container-query support. */
+  @supports not (container-type: inline-size) {
+    @media (min-width: 500px) {
+      .timer-card.is-immersive .timer-controls {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: 12px;
+        width: min(100%, 350px);
+      }
+    }
+  }
+  @media (max-height: 460px) {
+    .timer-card.is-immersive .timer-controls .timer-label-trigger,
+    .timer-card.is-immersive .timer-controls .btn { min-height: 40px; }
+    .timer-card.is-immersive .timer-controls { gap: 7px; }
+  }
+
   /* 計測開始後は終了を左、操作（停止／再開）を右に配置 */
   .timer-controls.has-active #stopTimerBtn { order: 0; }
   .timer-controls.has-active #mainTimerBtn { order: 1; }
@@ -513,6 +579,8 @@
   .routine-cycle-summary::-webkit-details-marker { display: none; }
   .routine-cycle-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 7px; }
   .routine-cycle-title { min-width: 0; flex: 1 1 auto; overflow: hidden; color: var(--ink); font-size: 11px; line-height: 1.45; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .routine-cycle-stock-mini { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 27px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--accent-strong); font-size: 8px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .routine-cycle-stock-mini.is-empty { border-color: color-mix(in srgb, #b57950 28%, var(--line)); background: color-mix(in srgb, #b57950 9%, var(--surface-2)); color: #b57950; }
   .routine-cycle-streak-badge { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; flex: 0 0 auto; color: var(--accent-strong); font-size: 10px; line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .routine-flame-icon { display: block; width: 14px; height: 14px; flex: 0 0 14px; color: #c47a43; }
   [data-theme="dark"] .routine-flame-icon { color: #d49a68; }
@@ -687,8 +755,10 @@
   .ambient-switch-track { position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-3); pointer-events: none; transition: background .2s ease, border-color .2s ease; }
   .ambient-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.14); transition: transform .2s cubic-bezier(.2,.7,.25,1); }
   /* A clearly active iOS-style switch: use the theme's strong accent at full strength. */
-  #ambientEnabled:checked + .ambient-switch-track { border-color: var(--accent-strong); background: var(--accent-strong); box-shadow: 0 1px 2px rgba(54, 35, 23, .16); }
-  #ambientEnabled:checked + .ambient-switch-track::after { transform: translateX(16px); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--surface) 72%, transparent); }
+  #ambientEnabled:checked + .ambient-switch-track,
+  #ambientFollowLabel:checked + .ambient-switch-track { border-color: var(--accent-strong); background: var(--accent-strong); box-shadow: 0 1px 2px rgba(54, 35, 23, .16); }
+  #ambientEnabled:checked + .ambient-switch-track::after,
+  #ambientFollowLabel:checked + .ambient-switch-track::after { transform: translateX(16px); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--surface) 72%, transparent); }
   .ambient-switch input:focus-visible + .ambient-switch-track { outline: 2px solid var(--accent); outline-offset: 3px; }
   .ambient-strength-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(120px, 1fr); align-items: center; gap: 12px; color: var(--ink); font-size: 11px; }
   .setting-group-title { margin: 0 0 11px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
@@ -1074,30 +1144,6 @@
   .confirm-dialog-delete { border-color: transparent; background: var(--accent-strong); color: #fff; }
   .confirm-dialog-delete:hover { filter: brightness(1.05); }
   @media (prefers-reduced-motion: reduce) { .confirm-dialog { animation: none; } .confirm-dialog-button { transition: none; } }
-  .toast { position: fixed; z-index: 20; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); padding: 10px 16px; border-radius: 99px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow); font-size: 11px; opacity: 0; pointer-events: none; transform: translate(-50%,14px); transition: .2s ease; white-space: nowrap; }
-  .toast.show { opacity: 1; transform: translate(-50%,0); }
-  /* On narrow screens, let operation notices use the available width and wrap. */
-  @media (max-width: 650px) {
-    .toast {
-      left: 12px;
-      right: 12px;
-      left: max(12px, env(safe-area-inset-left, 0px));
-      right: max(12px, env(safe-area-inset-right, 0px));
-      width: auto;
-      min-width: 0;
-      max-width: none;
-      box-sizing: border-box;
-      padding: 10px 14px;
-      border-radius: 14px;
-      line-height: 1.55;
-      text-align: center;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      word-break: normal;
-      transform: translateY(14px);
-    }
-    .toast.show { transform: translateY(0); }
-  }
   .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   @media (max-width: 650px) {
     .app-shell { width: min(100% - 24px, 520px); padding-top: 18px; }
@@ -1496,7 +1542,7 @@
                   </select>
                 </div>
                 <label class="ambient-toggle-row" for="ambientFollowLabel">
-                  <span class="ambient-toggle-copy"><strong>ラベルカラーに連動</strong><small>選択中のラベルに合わせて、水面の色合いと木漏れ日の印象を変えます。</small></span>
+                  <span class="ambient-toggle-copy"><strong>ラベルカラーに連動</strong><small>オンでタイマーカードの背景・枠線と背景演出を選択中のラベル色に合わせます。オフではラベル色を使わず、テーマ本来のタイマーカード配色に戻します。</small></span>
                   <span class="ambient-switch"><input id="ambientFollowLabel" type="checkbox" checked><span class="ambient-switch-track" aria-hidden="true"></span></span>
                 </label>
               </div>
@@ -1715,7 +1761,6 @@
       <span class="loading-percent" id="loadingPercent">処理中</span>
     </section>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (() => {
   'use strict';
@@ -2723,7 +2768,6 @@
   let selectedDay = todayKey();
   let visibleMonth = new Date();
   visibleMonth.setDate(1);
-  let toastTimer = null;
   let confirmDialogResolver = null;
   let confirmDialogPreviousFocus = null;
   let timerFrameId = 0;
@@ -2880,9 +2924,9 @@
   const fmtTime = (stamp) => new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit'}).format(new Date(stamp));
   const fmtDateLong = (key) => new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(parseDay(key));
   const escapeHtml = (str) => String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  function showToast(message) {
-    const node=$('toast'); node.textContent=message; node.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>node.classList.remove('show'),2300);
-  }
+  // Transient bottom toast notifications were removed from the interface.
+  // Keep this no-op shim so existing validation and operation call sites remain safe.
+  function showToast() {}
   let loadingSequence = 0;
   let loadingRevealTimer = 0;
   function startLoading(title, detail = 'しばらくお待ちください。', percent = null) {
@@ -3155,7 +3199,11 @@
     const chosenColor = currentLabelColor || displayLabelColor(label?.color || active?.labelColor || '#a86f50');
     card.classList.toggle('ambient-disabled', !enabled);
     card.dataset.ambientStrength = strength;
-    card.style.setProperty('--ambient-color', followLabel ? chosenColor : 'var(--accent)');
+    card.classList.toggle('ambient-label-following', followLabel);
+    const timerTint = followLabel ? chosenColor : 'var(--timer-bg)';
+    const ambientTint = followLabel ? chosenColor : 'var(--timer-muted)';
+    card.style.setProperty('--timer-label-color', timerTint);
+    card.style.setProperty('--ambient-color', ambientTint);
     const enabledControl = $('ambientEnabled');
     const strengthControl = $('ambientStrength');
     const followControl = $('ambientFollowLabel');
@@ -3171,7 +3219,6 @@
     const timerValue = $('timerValue');
     const tintLabel = active ? (findLabel(active.labelId) || { color: active.labelColor }) : (findLabel(selectedLabelId) || data.labels[0]);
     const currentLabelColor = displayLabelColor(tintLabel?.color || active?.labelColor || '#a86f50');
-    timerCard.style.setProperty('--timer-label-color', currentLabelColor);
     applyTimerAmbient(currentLabelColor);
     $('timerLabelPicker').parentElement.classList.toggle('has-active', !!active);
     timerCard.classList.toggle('is-running', mode === 'running');
@@ -5416,7 +5463,7 @@
           const successLeft = Math.max(0, Math.min(100, 1 / maxStock * 100));
           const cycleId = escapeHtml(item.id);
           const cycleTitle = escapeHtml(item.text);
-          row.innerHTML = `<details class="routine-cycle-disclosure" data-cycle-id="${cycleId}"><summary class="routine-cycle-summary" aria-label="${cycleTitle}の詳細を開閉"><span class="routine-cycle-title">${cycleTitle}</span><span class="routine-cycle-streak-badge" aria-label="連続成功 ${item.streakCurrent}日">${routineFlameSvgMarkup()}<span>${item.streakCurrent}日</span></span><svg class="routine-cycle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="routine-cycle-detail"><div class="routine-cycle-card"><div class="routine-cycle-head"><div><div class="routine-cycle-meta">${item.periodDays}日間に${item.targetCount}回 · ${formatRoutineDuration(interval)}ごとに1回分減少</div></div><div class="routine-cycle-stock-value">${stock} / ${maxStock}回<span class="routine-cycle-stock-caption">目標比 ${percentOfGoal}%</span></div></div><div class="routine-cycle-track" role="progressbar" aria-label="${cycleTitle}のストック" aria-valuemin="0" aria-valuemax="${maxStock}" aria-valuenow="${stock}" aria-valuetext="${stock}回、最大${maxStock}回"><span class="routine-cycle-goal-zone" style="width:${goalWidth}%"></span><span class="routine-cycle-buffer-zone" style="left:${goalWidth}%;width:${Math.max(0,100-goalWidth)}%"></span><span class="routine-cycle-stock-fill" style="width:${fillWidth}%;--normal-share:${normalShare}%"></span><span class="routine-cycle-success-mark" style="left:${successLeft}%"></span><span class="routine-cycle-goal-mark" style="left:${goalWidth}%"></span></div><div class="routine-cycle-scale"><span>0</span><span>成功ライン 1回</span><span>通常目標 ${item.targetCount}回</span><span>最大 ${maxStock}回</span></div><div class="routine-cycle-legend"><span><i style="background:var(--accent-strong)"></i>通常ストック</span><span><i style="background:#c49a63"></i>予備ストック</span></div><div class="routine-cycle-streak-row"><span class="routine-cycle-streak-current">${routineFlameSvgMarkup()}現在の連続記録 ${item.streakCurrent}日 · 最長 ${item.streakBest}日</span><span class="routine-cycle-status${stock<1?' is-low':''}">${stock>=1?'成功ライン維持':'ストック回復が必要'}</span></div><div class="routine-cycle-bottom"><div class="routine-cycle-buttons"><button class="routine-cycle-record" type="button" data-cycle-record="${cycleId}" ${stock>=maxStock?'disabled':''}>${stock>=maxStock?'ストック満タン':'✓ 実行完了'}</button><button class="routine-cycle-quota" type="button" data-cycle-quota="${cycleId}" ${stock<=0?'disabled':''}>＋ ノルマ追加</button></div><span class="routine-cycle-next">${nextText}</span></div></div></div></details>`;
+          row.innerHTML = `<details class="routine-cycle-disclosure" data-cycle-id="${cycleId}"><summary class="routine-cycle-summary" aria-label="${cycleTitle}、ストック ${stock}回 / 最大 ${maxStock}回、詳細を開閉"><span class="routine-cycle-title">${cycleTitle}</span><span class="routine-cycle-stock-mini${stock===0?' is-empty':''}" aria-label="ストック ${stock}回 / 最大 ${maxStock}回" title="ストック ${stock}回 / 最大 ${maxStock}回">${stock}/${maxStock}</span><span class="routine-cycle-streak-badge" aria-label="連続成功 ${item.streakCurrent}日">${routineFlameSvgMarkup()}<span>${item.streakCurrent}日</span></span><svg class="routine-cycle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="routine-cycle-detail"><div class="routine-cycle-card"><div class="routine-cycle-head"><div><div class="routine-cycle-meta">${item.periodDays}日間に${item.targetCount}回 · ${formatRoutineDuration(interval)}ごとに1回分減少</div></div><div class="routine-cycle-stock-value">${stock} / ${maxStock}回<span class="routine-cycle-stock-caption">目標比 ${percentOfGoal}%</span></div></div><div class="routine-cycle-track" role="progressbar" aria-label="${cycleTitle}のストック" aria-valuemin="0" aria-valuemax="${maxStock}" aria-valuenow="${stock}" aria-valuetext="${stock}回、最大${maxStock}回"><span class="routine-cycle-goal-zone" style="width:${goalWidth}%"></span><span class="routine-cycle-buffer-zone" style="left:${goalWidth}%;width:${Math.max(0,100-goalWidth)}%"></span><span class="routine-cycle-stock-fill" style="width:${fillWidth}%;--normal-share:${normalShare}%"></span><span class="routine-cycle-success-mark" style="left:${successLeft}%"></span><span class="routine-cycle-goal-mark" style="left:${goalWidth}%"></span></div><div class="routine-cycle-scale"><span>0</span><span>成功ライン 1回</span><span>通常目標 ${item.targetCount}回</span><span>最大 ${maxStock}回</span></div><div class="routine-cycle-legend"><span><i style="background:var(--accent-strong)"></i>通常ストック</span><span><i style="background:#c49a63"></i>予備ストック</span></div><div class="routine-cycle-streak-row"><span class="routine-cycle-streak-current">${routineFlameSvgMarkup()}現在の連続記録 ${item.streakCurrent}日 · 最長 ${item.streakBest}日</span><span class="routine-cycle-status${stock<1?' is-low':''}">${stock>=1?'成功ライン維持':'ストック回復が必要'}</span></div><div class="routine-cycle-bottom"><div class="routine-cycle-buttons"><button class="routine-cycle-record" type="button" data-cycle-record="${cycleId}" ${stock>=maxStock?'disabled':''}>${stock>=maxStock?'ストック満タン':'✓ 実行完了'}</button><button class="routine-cycle-quota" type="button" data-cycle-quota="${cycleId}" ${stock<=0?'disabled':''}>＋ ノルマ追加</button></div><span class="routine-cycle-next">${nextText}</span></div></div></div></details>`;
           const cycleDisclosure = row.querySelector('.routine-cycle-disclosure');
           if (expandedCycleIds.has(item.id)) cycleDisclosure.open = true;
         }

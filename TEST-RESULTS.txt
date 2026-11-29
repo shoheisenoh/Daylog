@@ -1,68 +1,44 @@
-# DAYLOG v145 — final stability verification
+# DAYLOG v155 — 最終安定化テスト結果
 
-## Defect corrected
+## 実施した検査
 
-- Corrected the daily-reset time wheel's initial synchronization while the settings disclosure and wheel panel are collapsed. A hidden wheel reports `scrollTop=0`; the previous initial paint incorrectly replaced the displayed/default 05:00 with 00:00.
-- The normalized data value now sets the visible time text, hidden input and accessible label. Wheel selection is painted from scroll positions only when both wheel viewports are laid out. Opening the wheel positions it at the retained selection.
-- No data schema, persistence key, reset-boundary calculation, session or backup format was changed.
+| 項目 | 結果 |
+|---|---|
+| HTML／埋め込みJavaScript構文 | 合格 |
+| CSS構文解析 | 合格（パーサーエラー0件） |
+| Service Worker JavaScript構文 | 合格 |
+| HTML内の重複ID | 0件 |
+| 起動時・主要操作後のJavaScript例外／console.error | 0件 |
+| タイマー開始・一時停止・再開・終了 | 合格 |
+| 全画面表示・Escapeによる解除 | 合格 |
+| ライト／ダークテーマ切替 | 合格 |
+| 周期タスク 2/3→3/3→2/3 | 合格 |
+| 周期タスク操作後の展開状態維持 | 合格 |
+| 毎日タスクの追加・チェック | 合格 |
+| 分析・分析設定の開閉 | 合格 |
+| JSON書き出し・正常データの置き換え読み込み | 合格 |
+| 不正JSONの拒否と読み込み後の操作継続 | 合格 |
+| 同一バックアップ再合成時の重複排除 | 合格 |
+| 旧v5データからv6への移行 | 合格（記録1件・ラベル4個を保持） |
+| 破損保存JSONの回収コピー | 合格 |
+| 保存容量不足時の置き換え前停止 | 合格 |
+| 全画面タイマー（開始前・計測中）のレスポンシブ確認 | 14幅×2状態、計28組合格（320〜1440px） |
+| Service Workerの新キャッシュ・旧キャッシュ整理 | 模擬テスト合格 |
+| 他アプリのキャッシュ保護 | 模擬テスト合格 |
+| オフライン時のindex.htmlフォールバック | 模擬テスト合格 |
+| HTML単体版とPWA内HTMLのバイト一致 | 合格 |
+| ZIP構成・CRC | 20ファイルすべて合格 |
 
-## Executed checks
+## 検証方法と制限
 
-- Chromium browser interaction suite: **47/47 passed**. Covered initial render; 05:00 default display; daily and periodic task creation; checklist rendering and completion; periodic stock increase/cap and quota decrement; reset-time wheel open/change to 05:30/reopen; timer start, pause, resume and stop; analysis settings; weekday presets; include/exclude label selection, contradiction warning and clear-all; light/dark theme switch; JSON export/import; merge preview with duplicate suppression plus a distinct session; local-data preservation during merge; invalid JSON import preserving the previous snapshot; v5 backup without routine data migrating to resetTime 05:00; responsive widths 320, 360, 375, 390, 430, 768 and 1024px without horizontal overflow.
-- Auto-stop: a controlled-clock 1-minute duration session auto-ended, hid the active stop control, showed the review/correction panel and produced no JavaScript runtime errors.
-- Storage: a map-backed Web Storage test double verified write/reload, custom reset-time persistence (05:30), restoration of the selected wheel row after a full app reload, and simulated `QuotaExceededError`. Failed routine mutation rolled back in memory and did not replace the previously saved JSON snapshot; the previous task and 05:00 default reloaded correctly.
-- Runtime console/page errors: none observed in the interaction, auto-stop, and storage test flows.
-- Service Worker mock-runtime: install and cache fill (15 app-shell resources), activation/legacy cache cleanup, unrelated cache preservation, same-scope cache-first behavior, offline navigation fallback, GET-only handling and out-of-scope isolation all passed.
-- JavaScript syntax: Node.js `--check` passed for the inline app script and Service Worker.
-- HTML/CSS: HTML parse reported 0 errors; CSS parser reported 0 rule or declaration errors; all 162 static IDs are unique.
-- PWA package assets: manifest JSON valid; all icon files and all 15 Service Worker app-shell resources exist; PNG dimensions agree with declared manifest sizes; SVG icons parse.
-- Packaging: standalone HTML and PWA `DAYLOG/index.html` byte-identical; ZIP integrity/CRC check passed after packaging.
+- UI操作はheadless ChromiumでHTMLをインメモリ文書として読み込み実施。アプリ本体の操作とレスポンシブCSSを検査した。
+- localStorageの読み書き、破損データ、旧形式移行、保存容量不足はStorageモックを使った。
+- Service Workerのinstall／activate／fetch／オフラインフォールバックはNode VM上のCacheStorage模擬環境で検査した。実ブラウザでのPWAインストールやオフライン起動ではない。
+- 実機iPhone／iPad Safari、実際のPWAインストール、実端末のストレージ制限・オフライン復帰は未確認。
 
-## Test environment limitations
+## 変更範囲
 
-- Direct Chromium navigation to `file://` and local HTTP URLs is blocked by the environment (`ERR_BLOCKED_BY_ADMINISTRATOR`). The complete HTML was loaded via Chromium's `set_content` path for interaction testing.
-- The main browser suite used the app's temporary in-memory fallback on an opaque origin. A separate map-backed Storage test double exercised the Web Storage code path and quota rollback, but the real browser profile's persistent localStorage was not tested.
-- Service Worker behavior was tested through a Node.js mock runtime, not an actual browser registration/install.
-- Physical iPhone/iPad Safari, actual PWA installation, real-device offline launch, and other browser engines were not tested.
-
----
-
-# DAYLOG v144 verification results
-
-- Replaced only the auto-stop review explanatory sentence with the approved shorter wording.
-- Confirmed the new wording occurs once in standalone HTML and PWA HTML.
-- No application logic, settings, or data handling changed.
-- Updated Service Worker cache name and registered v143 as a known legacy DAYLOG cache.
-- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
-- ZIP CRC validation passed for every packaged file.
-
-# DAYLOG v143 verification results
-
-- Updated the label-management, routine-management, daily reset-time and JSON import/merge explanatory notes.
-- Clarified long-range chart aggregation (maximum 120 daily-average buckets) and multi-series overlap behavior in both initial markup and runtime-generated descriptions.
-- Confirmed the approved weekday note from v141 remains unchanged.
-- No event handlers, calculation functions, persisted settings, data schema v6 or backup schema were changed; only explanatory text and the PWA cache version/legacy entry were updated.
-- Standalone HTML and PWA `DAYLOG/index.html` are byte-identical.
-- ZIP CRC validation passed for every packaged file.
-
-# DAYLOG v142 verification results
-
-- Removed the analysis-only `JSONを読み込んで分析` row and its orphaned CSS. No analysis file input or analysis-specific import branch remains.
-- Confirmed the standard settings `importFile` control and cross-device `mergeSessionsFile` flow remain registered.
-- The standard JSON import still uses the same validation, confirmation, persistence and success/error handling; its completion toast is now the standard import message only.
-- Analysis preferences, aggregate logic, local data schema v6, backup format and session data are unchanged.
-- PWA `DAYLOG/index.html` matches standalone HTML byte-for-byte; Service Worker cache updated and v141 registered as a known legacy cache.
-- ZIP CRC check passed for every packaged file.
-
-- Text-only change: exactly one weekday explanation replaced with the approved sentence; no other HTML text or code changed relative to v140.
-- HTML: JavaScript syntax is unchanged from v140; prior v140 verification reported a successful Node.js syntax check.
-- Markup: one analysis-settings disclosure contains five sibling setting sections in order: period, analysis target, chart display, weekday filter, label filter; a divider separates the first three from the last two.
-- Nested disclosure check: no `<details>` remains inside the label filter; include and exclude groups are directly visible.
-- State/logic: existing element IDs for period, target, chart, weekday chips, include/exclude label trees, mode buttons, clear buttons and calendar pickers are retained.
-- Summary: compact summary is refreshed from the current period, target, chart mode, weekday selection, and include/exclude label conditions.
-- Persistence/data: analysis preference schema, local data schema v6, backup format and aggregation logic unchanged.
-- PWA: `DAYLOG/index.html` matches standalone HTML byte-for-byte; Service Worker cache name updated; prior v140 cache registered as legacy.
-- ZIP integrity: all files pass CRC check.
-
-Chromium page navigation was blocked by the execution environment (ERR_BLOCKED_BY_ADMINISTRATOR), so interactive browser validation and manual iPhone Safari validation have not been performed.
-
+- データ形式v6、保存キー `daylog.data.v3`、記録・設定・JSON形式は変更なし。
+- アプリ機能や計算ロジックの変更なし。
+- HTMLに `application-version=155` の非機能メタデータを追加。
+- PWAキャッシュ名を `daylog-final-stability-v155` に更新し、v154のDAYLOGキャッシュを既知の旧キャッシュとして登録。
