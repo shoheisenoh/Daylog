@@ -1,8 +1,20 @@
-const CACHE_NAME = 'daylog-ios-header-safe-offset-v156';
+const CACHE_NAME = 'daylog-warm-marker-settings-v168';
 const CACHE_PREFIX = 'daylog-complete-';
 // Older DAYLOG builds used different names. Delete only these known cache IDs;
 // Cache Storage is origin-wide, so a broad 'daylog-' prefix could affect another app.
 const LEGACY_DAYLOG_CACHES = new Set([
+  'daylog-accessible-label-palette-and-markers-v167',
+  'daylog-analysis-disclosure-inner-panels-flattened-v166',
+  'daylog-analysis-heading-duplication-removed-v165',
+  'daylog-analysis-sublabel-date-filter-v164',
+  'daylog-analysis-custom-select-reuse-v163',
+  'daylog-analysis-custom-date-condition-ui-v162',
+  'daylog-analysis-unified-label-selection-v161',
+  'daylog-analysis-weekday-and-label-separate-disclosures-v160',
+  'daylog-analysis-weekday-label-inner-disclosure-v159',
+  'daylog-analysis-picker-inside-disclosure-v158',
+  'daylog-immersive-safe-area-isolated-v157',
+  'daylog-ios-header-safe-offset-v156',
   'daylog-final-stability-v155',
   'daylog-cycle-routine-collapsed-stock-v154',
   'daylog-toast-ui-removed-v153',
