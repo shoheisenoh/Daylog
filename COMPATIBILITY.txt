@@ -1,12 +1,10 @@
-DAYLOG v173 COMPATIBILITY
+DAYLOG v174 COMPATIBILITY
 
 - Data format: version 6 (unchanged).
-- JSON backup / cross-device merge format: unchanged.
-- Data storage key: `daylog.data.v3` (unchanged).
-- Analysis preference key: `daylog.analysis.v1` (unchanged; stores analysis options only).
-- New global display option: `data.settings.patternlessDisplay` (boolean). Missing value defaults to true.
-- Migration: if `patternlessDisplay` is absent, read the previous `patternlessFills` boolean from `daylog.analysis.v1`; preserve its meaning (true = patterns suppressed, false = label patterns displayed). If no old value exists, default true. The old analysis preference field is then removed.
-- With `patternlessDisplay=true`, fill patterns are suppressed across all app views that use label-pattern classes or analysis SVG fills: overview, daily timeline/summary, calendar/history markers and analysis visualizations. Color, label-specific geometry markers and line dashes remain.
-- With `patternlessDisplay=false`, prior label-specific fill patterns are restored throughout those views.
-- PWA cache: `daylog-global-pattern-display-all-views-v173`; v172 is in the exact legacy cache allowlist.
-- Storage schema version remains 6; settings normalization adds the optional global boolean.
+- Storage keys and JSON backup / cross-device merge formats: unchanged.
+- No migration is required; the change affects only analysis presentation order.
+- Analysis catalog order now follows `data.labels` (the order managed in Settings).
+- Configured sublabels follow each parent's `subLabels` order in both the selection UI and graphs. Reordering a label in Settings refreshes the analysis choice list and, when open, the graph immediately. Historical labels removed from Settings remain available after configured labels in first-seen history order; historical-only sublabels follow configured sublabels.
+- Stacked charts use Settings order from bottom to top: first label in Settings is the bottom layer, next labels stack above it. Hourly distribution uses the same bottom-to-top relationship. Legends, multi-series overlays, and breakdown lists follow the same label order.
+- Calculated durations, overlap normalization, percentages, weekday/date filters, and selection semantics are unchanged.
+- PWA cache: `daylog-analysis-stack-settings-label-order-v174`; v173 is in the exact legacy cache allowlist.

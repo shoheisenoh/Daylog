@@ -1,28 +1,27 @@
-DAYLOG v173 RELEASE AUDIT
+DAYLOG v174 RELEASE AUDIT
 
 Scope
-- Move the existing pattern-suppression preference from analysis-only controls to top-level general settings.
-- Apply the preference globally to label-specific fill patterns in non-analysis and analysis views.
-- Preserve label colors, marker symbols, line dashes, analysis calculations, timers and routines.
-- Keep data format v6 and existing storage keys.
-- Advance PWA cache to `daylog-global-pattern-display-all-views-v173`; add the immediately previous v172 cache to the exact legacy allowlist.
+- Make analysis composition and stacking order follow the user-controlled label order in Settings.
+- Preserve configured sublabel order below each parent label in the analysis selection UI and charts.
+- Refresh analysis selection rows and any open analysis chart immediately after a label reorder in Settings.
+- Apply the same ordering to daily trend composition, hourly composition, selected compositions, multi-series overlays/KPIs/legends, and analysis breakdown.
+- Keep historical-only labels and sublabels visible after configured items.
+- Preserve data format v6, storage keys, backup format, colors, markers, and pattern preference.
+- Advance PWA cache to `daylog-analysis-stack-settings-label-order-v174`; add v173 to exact legacy allowlist.
 
 Independent checks performed
 - Inline JavaScript syntax: Node.js `--check` pass.
-- Service Worker JavaScript syntax: Node.js `--check` pass.
+- Service Worker syntax: Node.js `--check` pass.
 - CSS parse: tinycss2; no parse errors.
-- HTML IDs: 158, no duplicates.
-- label[for] and ARIA ID references: 29 references, all resolve.
-- Old preference migration: 5 cases pass against the extracted source normalization logic (explicit new setting takes precedence; otherwise old true/false migrates; missing defaults ON).
-- Global pattern behavior: extracted source helpers return no pattern class when ON and restore the indexed label pattern when OFF.
-- Source inspection: overview/calendar/record rendering uses `labelPatternClass`; analysis fill rendering and SVG patterns use the same global setting.
-- Analysis-only toggle and `analysisPrefs.patternlessFills` runtime references: removed; legacy stored field is cleaned after migration.
-- v6 backup fixture: parsed (6 labels, 30 sessions); no duplicate label/session IDs and session time segments structurally valid.
+- HTML IDs and label/ARIA references: no duplicates or unresolved references.
+- Source-level order tests with deliberately non-alphabetic label IDs, configured sublabel order, historic-only label, and selection tokens entered in reverse order: Settings order preserved.
+- Stacking direction: first Settings label is bottom layer; each subsequent label stacks above. Hourly display reverses DOM insertion to preserve the same visual bottom-to-top order.
+- Breakdown keeps the existing top-eight selection rule, then orders the selected entries by Settings.
+- Data format and relevant calculation code are unchanged.
 - PWA ZIP: 20 files, CRC pass, no unsafe archive paths.
-- Manifest JSON, referenced icons, six PNG icons and six SVG files: pass.
+- Manifest JSON and all referenced icons: pass.
 - Standalone HTML and PWA `DAYLOG/index.html`: byte-identical.
 
 Runtime limitations
-- Chromium navigation to both file:// and local HTTP pages returned `ERR_BLOCKED_BY_ADMINISTRATOR`; live UI interaction and rendered-screen checks could not be performed in this session.
-- No claim is made that the new switch was physically exercised in a browser in this session.
-- Physical iPhone/iPad Safari, installed PWA, real-device offline launch and assistive-technology checks remain untested.
+- No new browser/device interaction tests are claimed for this release. If browser navigation is blocked by the execution environment, visual confirmation must be performed on the user's device.
+- Physical iPhone/iPad Safari, installed PWA, and real-device offline behavior remain unverified in this session.

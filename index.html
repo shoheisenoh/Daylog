@@ -1,4 +1,4 @@
-<!-- DAYLOG v173 stability release: application behavior unchanged from v171. -->
+<!-- DAYLOG v174: analysis stacking and label order follow Settings. -->
 <!doctype html>
 <html lang="ja">
 <head>
@@ -3900,6 +3900,10 @@
     save();
     renderLabels();
     renderSelectFallback();
+    // Refresh analysis choices immediately so they mirror the updated Settings
+    // order even when the analysis panel is already open.
+    renderAnalysisUnifiedChoices();
+    if ($('trendDetails')?.open) renderAdvancedAnalytics();
 
     [...editor.querySelectorAll('.label-edit-row')].forEach(row => {
       if (openSettings.has(row.dataset.labelId)) {
@@ -4459,7 +4463,16 @@
   function getAnalysisLabelCatalog() {
     if(analysisLabelCatalogCache && analysisLabelCatalogRevision===dataRevision) return analysisLabelCatalogCache;
     const catalog=new Map();
-    for(const label of data.labels) catalog.set(label.id,{id:label.id,name:label.name,color:safeColor(label.color),markerIndex:label.markerIndex,subLabels:new Map()});
+    // The settings editor's data.labels order is the canonical presentation order.
+    // Seed each parent's sublabel map in its saved settings order before scanning
+    // sessions, so historical records cannot silently reorder configured items.
+    for(const label of data.labels) {
+      const subLabels=new Map();
+      for(const sub of label.subLabels||[]) subLabels.set(sub.id,{id:sub.id,name:sub.name});
+      catalog.set(label.id,{id:label.id,name:label.name,color:safeColor(label.color),markerIndex:label.markerIndex,subLabels});
+    }
+    // Labels removed from Settings but still referenced by history are retained
+    // after configured labels, in their first-seen historical order.
     for(const session of data.sessions) {
       const id=session.labelId || session.labelName || 'other';
       let item=catalog.get(id);
@@ -4469,11 +4482,8 @@
         if(!item.subLabels.has(subId)) item.subLabels.set(subId,{id:subId,name:session.subLabelName||'サブラベル'});
       }
     }
-    for(const label of data.labels) {
-      const item=catalog.get(label.id);
-      for(const sub of label.subLabels||[]) item.subLabels.set(sub.id,{id:sub.id,name:sub.name});
-    }
-    analysisLabelCatalogCache=[...catalog.values()].sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+    // No alphabetic sort here: array order is intentionally user-controlled.
+    analysisLabelCatalogCache=[...catalog.values()];
     analysisLabelCatalogRevision=dataRevision;
     return analysisLabelCatalogCache;
   }
@@ -4645,7 +4655,8 @@
     for (const label of catalog) {
       const group = document.createElement('div'); group.className = 'analysis-unified-label-group';
       group.appendChild(createAnalysisUnifiedRow(`L:${label.id}`,label.name,displayLabelColor(label.color),false,false,'',label.markerIndex));
-      const subLabels = [...label.subLabels.values()].sort((a,b) => a.name.localeCompare(b.name,'ja'));
+      // Keep the sublabel order from Settings; do not alphabetize it here.
+      const subLabels = [...label.subLabels.values()];
       if (subLabels.length) {
         const subGroup = document.createElement('div');
         subGroup.className = 'analysis-unified-sublabels';
@@ -4922,7 +4933,10 @@
     const infos=tokens.map(token=>getAnalysisTokenInfo(token));
     if(infos.some(item=>!item||!['label','sublabel','unrecorded'].includes(item.kind))) return null;
     const catalog=getAnalysisLabelCatalog();
-    const labelIds=[...new Set(infos.filter(item=>item.kind==='label'||item.kind==='sublabel').map(item=>item.labelId))];
+    const selectedLabelIds=new Set(infos.filter(item=>item.kind==='label'||item.kind==='sublabel').map(item=>item.labelId));
+    // Even when selection chips were tapped in a different order, composition
+    // layers follow Settings from bottom to top.
+    const labelIds=catalog.filter(label=>selectedLabelIds.has(label.id)).map(label=>label.id);
     const includeUnrecorded=infos.some(item=>item.kind==='unrecorded');
     const groups=labelIds.map(labelId=>{
       const label=catalog.find(item=>item.id===labelId);
@@ -4979,8 +4993,43 @@
     const divisor=Math.max(1,stats.days.length);
     return groups.map((group,index)=>({...group,values:totals[index].map(value=>value/divisor)}));
   }
+  function sortAnalysisTokensBySettingsOrder(tokens, catalog = getAnalysisLabelCatalog()) {
+    const labelIndex=new Map(catalog.map((label,index)=>[label.id,index]));
+    const labelById=new Map(catalog.map(label=>[label.id,label]));
+    const orderParts=token=>{
+      if(token==='@tracked') return [1,0,0];
+      if(token==='@unrecorded') return [1,1,0];
+      if(token.startsWith('L:')) return [0,labelIndex.get(token.slice(2))??Number.MAX_SAFE_INTEGER,-1];
+      if(token.startsWith('S:')) {
+        const raw=token.slice(2),split=raw.indexOf('::'),labelId=raw.slice(0,split),subId=raw.slice(split+2);
+        const label=labelById.get(labelId);
+        const subIndex=label?[...label.subLabels.keys()].indexOf(subId):-1;
+        return [0,labelIndex.get(labelId)??Number.MAX_SAFE_INTEGER,subIndex>=0?subIndex:100000];
+      }
+      return [2,Number.MAX_SAFE_INTEGER,0];
+    };
+    return [...new Set(tokens)].map((token,index)=>({token,index,parts:orderParts(token)}))
+      .sort((a,b)=>a.parts[0]-b.parts[0]||a.parts[1]-b.parts[1]||a.parts[2]-b.parts[2]||a.index-b.index)
+      .map(item=>item.token);
+  }
+  function sortAnalysisActivitiesBySettingsOrder(items, catalog = getAnalysisLabelCatalog()) {
+    const labelIndex=new Map(catalog.map((label,index)=>[label.id,index]));
+    const subIndexes=new Map(catalog.map(label=>[label.id,new Map([...label.subLabels.keys()].map((id,index)=>[id,index]))]));
+    return [...items].sort((a,b)=>{
+      const aSpecial=a.id==='@unrecorded'||a.kind==='unrecorded';
+      const bSpecial=b.id==='@unrecorded'||b.kind==='unrecorded';
+      if(aSpecial||bSpecial) return aSpecial===bSpecial?0:(aSpecial?1:-1);
+      const aLabel=labelIndex.get(a.labelId)??Number.MAX_SAFE_INTEGER;
+      const bLabel=labelIndex.get(b.labelId)??Number.MAX_SAFE_INTEGER;
+      if(aLabel!==bLabel) return aLabel-bLabel;
+      const aSub=a.subLabelId?(subIndexes.get(a.labelId)?.get(a.subLabelId)??100000):-1;
+      const bSub=b.subLabelId?(subIndexes.get(b.labelId)?.get(b.subLabelId)??100000):-1;
+      return aSub-bSub;
+    });
+  }
   function buildOverlaySeries(stats, tokens) {
-    return tokens.map(token=>{
+    const orderedTokens=sortAnalysisTokensBySettingsOrder(tokens);
+    return orderedTokens.map(token=>{
       const info=getAnalysisTokenInfo(token);
       if(!info) return null;
       if(info.kind==='tracked') return {...info,values:stats.days.map(day=>day.trackedMs||0)};
@@ -5262,9 +5311,11 @@
     const targetRecorded=Math.max(0,(stats.total||0)-unrecordedMs);
     if(rawRecorded>0) items=items.map(item=>({...item,ms:Math.max(0,item.ms||0)*targetRecorded/rawRecorded}));
     if(unrecordedMs>0) items.push({id:'@unrecorded',name:'未記録時間',color:'#9d8979',ms:unrecordedMs});
-    const compositionTotal=items.reduce((sum,item)=>sum+Math.max(0,item.ms||0),0);
+    // Keep the eight most relevant entries as before, then present those
+    // entries in the same parent/sublabel order used by Settings and stacks.
     items.sort((a,b)=>b.ms-a.ms);
-    items.splice(8);
+    items=sortAnalysisActivitiesBySettingsOrder(items.slice(0,8),catalog);
+    const compositionTotal=items.reduce((sum,item)=>sum+Math.max(0,item.ms||0),0);
     if(!items.length) return;
     const title=document.createElement('div');title.className='analysis-chart-title';title.textContent='ラベル・サブラベル内訳';host.appendChild(title);
     items.forEach(item=>{
