@@ -1,25 +1,28 @@
-DAYLOG v172 RELEASE AUDIT
+DAYLOG v173 RELEASE AUDIT
 
 Scope
-- Final stability audit of v171.
-- No application behavior or data-schema changes.
-- PWA Service Worker cache version advanced to `daylog-final-stability-v172`; v171 cache added to exact legacy cache allowlist.
+- Move the existing pattern-suppression preference from analysis-only controls to top-level general settings.
+- Apply the preference globally to label-specific fill patterns in non-analysis and analysis views.
+- Preserve label colors, marker symbols, line dashes, analysis calculations, timers and routines.
+- Keep data format v6 and existing storage keys.
+- Advance PWA cache to `daylog-global-pattern-display-all-views-v173`; add the immediately previous v172 cache to the exact legacy allowlist.
 
-Independent checks performed in this session
-- Inline JavaScript syntax: pass (Node.js --check).
-- Service Worker syntax: pass (Node.js --check).
-- CSS parse: pass (tinycss2; no parse errors).
-- HTML duplicate IDs: 0.
-- label[for] references: all resolve.
-- ARIA ID references (describedby/labelledby/controls/owns): all resolve.
-- Existing v6 backup fixture: parsed; 6 labels and 30 sessions, IDs unique, basic time intervals valid.
+Independent checks performed
+- Inline JavaScript syntax: Node.js `--check` pass.
+- Service Worker JavaScript syntax: Node.js `--check` pass.
+- CSS parse: tinycss2; no parse errors.
+- HTML IDs: 158, no duplicates.
+- label[for] and ARIA ID references: 29 references, all resolve.
+- Old preference migration: 5 cases pass against the extracted source normalization logic (explicit new setting takes precedence; otherwise old true/false migrates; missing defaults ON).
+- Global pattern behavior: extracted source helpers return no pattern class when ON and restore the indexed label pattern when OFF.
+- Source inspection: overview/calendar/record rendering uses `labelPatternClass`; analysis fill rendering and SVG patterns use the same global setting.
+- Analysis-only toggle and `analysisPrefs.patternlessFills` runtime references: removed; legacy stored field is cleaned after migration.
+- v6 backup fixture: parsed (6 labels, 30 sessions); no duplicate label/session IDs and session time segments structurally valid.
 - PWA ZIP: 20 files, CRC pass, no unsafe archive paths.
-- Manifest JSON and referenced icons: pass.
-- All SVG files parse; all PNG files decode (6 PNG icons).
-- HTML standalone / PWA index: byte-identical.
-- Pattern setting source invariants: default ON, explicit false opts into patterns, settings key unchanged.
+- Manifest JSON, referenced icons, six PNG icons and six SVG files: pass.
+- Standalone HTML and PWA `DAYLOG/index.html`: byte-identical.
 
-Runtime testing limitations
-- Browser interaction testing was not rerun in this final audit because Chromium navigation to both file:// and local HTTP pages was blocked by the host administrator policy (`ERR_BLOCKED_BY_ADMINISTRATOR`).
-- The v171 TEST-RESULTS had recorded previous Chromium interaction tests; this session does not claim to have repeated those runtime tests.
-- Physical iPhone/iPad Safari, installed PWA and real-device offline launch remain untested.
+Runtime limitations
+- Chromium navigation to both file:// and local HTTP pages returned `ERR_BLOCKED_BY_ADMINISTRATOR`; live UI interaction and rendered-screen checks could not be performed in this session.
+- No claim is made that the new switch was physically exercised in a browser in this session.
+- Physical iPhone/iPad Safari, installed PWA, real-device offline launch and assistive-technology checks remain untested.

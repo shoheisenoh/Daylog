@@ -1,8 +1,9 @@
-const CACHE_NAME = 'daylog-final-stability-v172';
+const CACHE_NAME = 'daylog-global-pattern-display-all-views-v173';
 const CACHE_PREFIX = 'daylog-complete-';
 // Older DAYLOG builds used different names. Delete only these known cache IDs;
 // Cache Storage is origin-wide, so a broad 'daylog-' prefix could affect another app.
 const LEGACY_DAYLOG_CACHES = new Set([
+  'daylog-final-stability-v172',
   'daylog-analysis-fill-patterns-unified-v171',
   'daylog-daily-trend-series-color-fix-v170',
   'daylog-analysis-diagonal-pattern-toggle-v169',

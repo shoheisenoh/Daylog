@@ -1,4 +1,4 @@
-<!-- DAYLOG v172 stability release: application behavior unchanged from v171. -->
+<!-- DAYLOG v173 stability release: application behavior unchanged from v171. -->
 <!doctype html>
 <html lang="ja">
 <head>
@@ -785,13 +785,12 @@
   .ambient-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.14); transition: transform .2s cubic-bezier(.2,.7,.25,1); }
   /* A clearly active iOS-style switch: use the theme's strong accent at full strength. */
   #ambientEnabled:checked + .ambient-switch-track,
-  #ambientFollowLabel:checked + .ambient-switch-track { border-color: var(--accent-strong); background: var(--accent-strong); box-shadow: 0 1px 2px rgba(54, 35, 23, .16); }
+  #ambientFollowLabel:checked + .ambient-switch-track,
+  #patternlessDisplay:checked + .ambient-switch-track { border-color: var(--accent-strong); background: var(--accent-strong); box-shadow: 0 1px 2px rgba(54, 35, 23, .16); }
   #ambientEnabled:checked + .ambient-switch-track::after,
-  #ambientFollowLabel:checked + .ambient-switch-track::after { transform: translateX(16px); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--surface) 72%, transparent); }
+  #ambientFollowLabel:checked + .ambient-switch-track::after,
+  #patternlessDisplay:checked + .ambient-switch-track::after { transform: translateX(16px); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--surface) 72%, transparent); }
   .ambient-switch input:focus-visible + .ambient-switch-track { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .analysis-pattern-toggle { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
-  #analysisPatternlessFills:checked + .ambient-switch-track { border-color: var(--accent-strong); background: var(--accent-strong); box-shadow: 0 1px 2px rgba(54, 35, 23, .16); }
-  #analysisPatternlessFills:checked + .ambient-switch-track::after { transform: translateX(16px); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--surface) 72%, transparent); }
   .ambient-strength-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(120px, 1fr); align-items: center; gap: 12px; color: var(--ink); font-size: 11px; }
   .setting-group-title { margin: 0 0 11px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
   .label-list { display: grid; gap: 11px; }
@@ -1716,6 +1715,14 @@
                 <option value="dark">ダーク — フォレスト</option>
                 <option value="system">システム設定に合わせる</option>
               </select>
+              <h3 class="setting-group-title" style="margin-top:20px">表示全体</h3>
+              <div class="ambient-settings">
+                <label class="ambient-toggle-row" for="patternlessDisplay">
+                  <span class="ambient-toggle-copy"><strong>塗り模様を省略</strong><small>オンでタイムライン・カレンダー・記録一覧・分析グラフなど、ラベル色を使う表示の斜線・ドット・格子などを省略します。色・形状記号・折れ線の線種は維持します。</small></span>
+                  <span class="ambient-switch"><input id="patternlessDisplay" type="checkbox" checked aria-describedby="patternlessDisplayHelp"><span class="ambient-switch-track" aria-hidden="true"></span></span>
+                </label>
+                <span class="visually-hidden" id="patternlessDisplayHelp">画面全体の塗り模様表示を切り替えます。オンでは塗り模様を省略し、色と形状記号を維持します。</span>
+              </div>
               <h3 class="setting-group-title" style="margin-top:20px">タイマー背景</h3>
               <div class="ambient-settings">
                 <label class="ambient-toggle-row" for="ambientEnabled">
@@ -1848,10 +1855,6 @@
               <option value="bar">日ごとの棒グラフ</option>
               <option value="ratio">1日の時間割合（%）</option>
             </select></label>
-  <label class="ambient-toggle-row analysis-pattern-toggle" for="analysisPatternlessFills">
-    <span class="ambient-toggle-copy"><strong>グラフの塗り模様を省略</strong><small id="analysisPatternlessFillsHelp">オンで斜線・ドット・縦横線・格子などの塗り模様をまとめて省略し、色だけで表示します。オフではラベルごとの模様を表示します。色・図形マーカー・線種は維持します。</small></span>
-    <span class="ambient-switch"><input id="analysisPatternlessFills" type="checkbox" checked aria-describedby="analysisPatternlessFillsHelp"><span class="ambient-switch-track" aria-hidden="true"></span></span>
-  </label>
 </section>
               <div class="analysis-settings-divider" aria-hidden="true"></div>
               <details class="analysis-filter-disclosure" id="analysisWeekdayDetails">
@@ -2005,6 +2008,19 @@
       };
     }
   })();
+  // One-time compatibility bridge: releases up to v172 stored the fill-pattern
+  // preference in daylog.analysis.v1. Move that choice into global app settings.
+  let legacyPatternlessDisplayLoaded = false;
+  let legacyPatternlessDisplayValue = null;
+  function getLegacyPatternlessDisplayValue() {
+    if (legacyPatternlessDisplayLoaded) return legacyPatternlessDisplayValue;
+    legacyPatternlessDisplayLoaded = true;
+    try {
+      const legacy = JSON.parse(appStorage.getItem('daylog.analysis.v1') || '{}');
+      if (typeof legacy?.patternlessFills === 'boolean') legacyPatternlessDisplayValue = legacy.patternlessFills;
+    } catch { /* Missing or malformed old preference safely uses the global default. */ }
+    return legacyPatternlessDisplayValue;
+  }
   // Accessibility-oriented warm palette, inspired by DAYLOG's first four colors.
   // Hue families remain gentle, while lightness/chroma are tuned for clear marks
   // on the oatmeal surfaces. Distinct marker geometry supplements color.
@@ -2211,7 +2227,7 @@
     return `${svgOpen}${LABEL_MARKER_SHAPES[index].markup}</svg>`;
   }
   function labelPatternIndex(color,kind='',name='',explicitIndex=null) { return markerIndexForKind(color,kind,name,explicitIndex); }
-  function labelPatternClass(color,kind='',name='',explicitIndex=null) { return `label-pattern-${labelPatternIndex(color,kind,name,explicitIndex)}`; }
+  function labelPatternClass(color,kind='',name='',explicitIndex=null) { return isPatternlessDisplay() ? '' : `label-pattern-${labelPatternIndex(color,kind,name,explicitIndex)}`; }
   function labelLineDash(color,kind='',name='',explicitIndex=null) {
     const index=labelPatternIndex(color,kind,name,explicitIndex);
     return ['', '7 3', '2 2', '8 2 2 2', '1 3', '5 2', '10 2', '3 2 1 2', '1 2 5 2', '6 2 1 2', '2 2 6 2', '4 2 1 2', '3 2 5 2', '1 2', '8 3 2 3'][index] || '';
@@ -2378,7 +2394,8 @@
       autoStopOverride: normalizeAutoStop(value?.autoStopOverride),
       ambientEnabled: value?.ambientEnabled !== false,
       ambientStrength,
-      ambientFollowLabel: value?.ambientFollowLabel !== false
+      ambientFollowLabel: value?.ambientFollowLabel !== false,
+      patternlessDisplay: typeof value?.patternlessDisplay === 'boolean' ? value.patternlessDisplay : (getLegacyPatternlessDisplayValue() ?? true)
     };
   };
   const MAX_ROUTINE_ITEMS = 60;
@@ -2952,7 +2969,7 @@
       if(!['off','duration','time'].includes(auto.mode)||!Number.isInteger(auto.durationMinutes)||auto.durationMinutes<1||auto.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(auto.time||''))) return false;
     }
     const settings=value.settings;
-    if(!['light','dark','system'].includes(settings.theme)||typeof settings.selectedLabelId!=='string'||typeof settings.selectedSubLabelId!=='string'||!['default','custom'].includes(settings.autoStopScope)||!isPlainObject(settings.autoStopOverride)||typeof settings.ambientEnabled!=='boolean'||!['subtle','balanced','rich'].includes(settings.ambientStrength)||typeof settings.ambientFollowLabel!=='boolean') return false;
+    if(!['light','dark','system'].includes(settings.theme)||typeof settings.selectedLabelId!=='string'||typeof settings.selectedSubLabelId!=='string'||!['default','custom'].includes(settings.autoStopScope)||!isPlainObject(settings.autoStopOverride)||typeof settings.ambientEnabled!=='boolean'||!['subtle','balanced','rich'].includes(settings.ambientStrength)||typeof settings.ambientFollowLabel!=='boolean'||typeof settings.patternlessDisplay!=='boolean') return false;
     if(!['off','duration','time'].includes(settings.autoStopOverride.mode)||!Number.isInteger(settings.autoStopOverride.durationMinutes)||settings.autoStopOverride.durationMinutes<1||settings.autoStopOverride.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings.autoStopOverride.time||''))) return false;
     if(!labelIds.has(settings.selectedLabelId)) return false;
     const selectedLabel=value.labels.find(label=>label.id===settings.selectedLabelId);
@@ -3028,7 +3045,7 @@
         const normalized = normalizeData(parsed);
         const routineDataNeedsNormalization = JSON.stringify(parsed.routines ?? null) !== JSON.stringify(normalized.routines);
         startupMigrationPending = hasLegacyLabelPaletteColors(parsed) || parsed.version !== DATA_VERSION || !Array.isArray(parsed.labels) || parsed.labels.some(label=>!Number.isInteger(label?.markerIndex)||label.markerIndex<0||label.markerIndex>=LABEL_MARKER_SHAPES.length) || !Array.isArray(parsed.sessions) || parsed.sessions.some(session=>!Number.isInteger(session?.labelMarkerIndex)||session.labelMarkerIndex<0||session.labelMarkerIndex>=LABEL_MARKER_SHAPES.length) || !isPlainObject(parsed.settings) || !isPlainObject(parsed.routines) || routineDataNeedsNormalization ||
-          ['selectedLabelId','selectedSubLabelId','autoStopScope','autoStopOverride','ambientEnabled','ambientStrength','ambientFollowLabel'].some(key => !Object.prototype.hasOwnProperty.call(parsed.settings, key));
+          ['selectedLabelId','selectedSubLabelId','autoStopScope','autoStopOverride','ambientEnabled','ambientStrength','ambientFollowLabel','patternlessDisplay'].some(key => !Object.prototype.hasOwnProperty.call(parsed.settings, key));
         return normalized;
       } catch (error) {
         preserveBrokenStorage(raw);
@@ -3042,6 +3059,11 @@
     }
   }
   let data = loadData();
+  // From here on, legacy backups without the new field inherit the current
+  // device-wide setting rather than a stale pre-migration analysis preference.
+  legacyPatternlessDisplayLoaded = true;
+  legacyPatternlessDisplayValue = data.settings?.patternlessDisplay !== false;
+  function isPatternlessDisplay() { return data.settings?.patternlessDisplay !== false; }
   // Hot-path caches: timer animation can ask for the active session many times
   // per second, while the calendar repeatedly asks for the same 42 day summaries.
   let activeSessionCache = null;
@@ -4331,6 +4353,11 @@
   const analysisPrefs = (() => {
     try {
       const saved = JSON.parse(appStorage.getItem(ANALYSIS_PREF_KEY) || '{}');
+      if (Object.prototype.hasOwnProperty.call(saved, 'patternlessFills')) {
+        const cleaned = { ...saved };
+        delete cleaned.patternlessFills;
+        try { appStorage.setItem(ANALYSIS_PREF_KEY, JSON.stringify(cleaned)); } catch { /* Global setting is already migrated into app data. */ }
+      }
       const legacyUnrecordedMode = saved.mode === 'unrecorded';
       const savedTokens = Array.isArray(saved.tokens) ? saved.tokens.filter(x => typeof x === 'string') : [];
       const tokens = legacyUnrecordedMode && !savedTokens.includes('@unrecorded') ? [...savedTokens, '@unrecorded'] : savedTokens;
@@ -4338,9 +4365,6 @@
         mode: legacyUnrecordedMode ? 'selected' : (['all','selected','compare','multi'].includes(saved.mode) ? saved.mode : 'all'),
         selectionStyle: saved.selectionStyle === 'multi' || (!saved.selectionStyle && saved.mode === 'multi') ? 'multi' : 'sum',
         chart: ['line','bar','ratio'].includes(saved.chart) ? saved.chart : 'line',
-        // New installs and older preference records default to clean, solid fills.
-        // Explicit false opts back into all label-specific fill patterns.
-        patternlessFills: saved.patternlessFills !== false,
         period: ['week','month','quarter','all','custom'].includes(saved.period) ? saved.period : 'week',
         customStart: typeof saved.customStart === 'string' ? saved.customStart : '',
         customEnd: typeof saved.customEnd === 'string' ? saved.customEnd : '',
@@ -4351,14 +4375,14 @@
         dayExcludeTokens: normalizeAnalysisDayLabelTokens(saved.dayExcludeTokens),
         dayLabelMode: saved.dayLabelMode === 'all' ? 'all' : 'any'
       };
-    } catch { return { mode:'all', selectionStyle:'sum', chart:'line', patternlessFills:true, period:'week', customStart:'', customEnd:'', tokens:[], overlayTokens:[], weekdays:[0,1,2,3,4,5,6], dayIncludeTokens:[], dayExcludeTokens:[], dayLabelMode:'any' }; }
+    } catch { return { mode:'all', selectionStyle:'sum', chart:'line', period:'week', customStart:'', customEnd:'', tokens:[], overlayTokens:[], weekdays:[0,1,2,3,4,5,6], dayIncludeTokens:[], dayExcludeTokens:[], dayLabelMode:'any' }; }
   })();
   let analysisLabelsSignature = '';
   function saveAnalysisPrefs() {
     try { appStorage.setItem(ANALYSIS_PREF_KEY, JSON.stringify(analysisPrefs)); } catch { /* Optional preference only. */ }
   }
   function analysisFillPatternClass(color,kind='',name='',explicitIndex=null) {
-    return analysisPrefs.patternlessFills ? '' : labelPatternClass(color,kind,name,explicitIndex);
+    return isPatternlessDisplay() ? '' : labelPatternClass(color,kind,name,explicitIndex);
   }
   function getAnalysisWeekdayPreset(weekdays = analysisPrefs.weekdays) {
     const normalized = normalizeAnalysisWeekdays(weekdays);
@@ -5012,9 +5036,8 @@
     const patternCache=new Map();
     const patternFill=(item,index)=>{
       const markerIndex=markerIndexForKind(item.color,item.kind||'',item.name||'',item.markerIndex);
-      // Keep chart fills clean by default; when disabled, restore every
-      // label-specific pattern (dots, diagonal, horizontal/vertical, and grids).
-      if(analysisPrefs.patternlessFills) return item.color;
+      // A single app-wide setting controls fill patterns in every view.
+      if(isPatternlessDisplay()) return item.color;
       const key=`${index}:${item.color}:${item.kind||''}:${item.name||''}`;
       if(!patternCache.has(key)) patternCache.set(key,createAnalysisPattern(defs,`${targetId}-pattern-${index}`,item,index));
       return patternCache.get(key);
@@ -5510,7 +5533,6 @@
 
     if(!$('trendDetails')?.open) return;
     $('analysisPeriod').value=analysisPrefs.period;
-    $('analysisPatternlessFills').checked=analysisPrefs.patternlessFills;
     const barOption=$('analysisChartMode').querySelector('option[value="bar"]');
     if(analysisPrefs.mode==='multi' && analysisPrefs.chart==='bar') { analysisPrefs.chart='line'; saveAnalysisPrefs(); }
     if(barOption) barOption.disabled=analysisPrefs.mode==='multi';
@@ -5549,6 +5571,7 @@
     const choice=data.settings.theme||'light';
     const dark=choice==='dark'||(choice==='system'&&window.matchMedia?.('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme=dark?'dark':'light';$('themeSelect').value=choice;syncCustomSelect($('themeSelect'));
+    $('patternlessDisplay').checked = isPatternlessDisplay();
     document.querySelector('meta[name="theme-color"]').content=dark?'#211f1d':'#f5f1eb';
     const appFavicon=document.getElementById('app-favicon');
     if(appFavicon) appFavicon.href=dark?'./icon-dark.svg':'./icon-light.svg';
@@ -6656,6 +6679,17 @@
   $('ambientEnabled').addEventListener('change',e=>{data.settings.ambientEnabled=e.target.checked;save();renderTimer();});
   $('ambientStrength').addEventListener('change',e=>{data.settings.ambientStrength=['subtle','balanced','rich'].includes(e.target.value)?e.target.value:'subtle';save();renderTimer();});
   $('ambientFollowLabel').addEventListener('change',e=>{data.settings.ambientFollowLabel=e.target.checked;save();renderTimer();});
+  $('patternlessDisplay').addEventListener('change', event => {
+    const previous = isPatternlessDisplay();
+    data.settings.patternlessDisplay = event.target.checked;
+    legacyPatternlessDisplayLoaded = true;
+    legacyPatternlessDisplayValue = data.settings.patternlessDisplay;
+    if (!save()) {
+      data.settings.patternlessDisplay = previous;
+      legacyPatternlessDisplayValue = previous;
+    }
+    renderAll();
+  });
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(data.settings.theme==='system')renderAll();});
   function selectDay(key, scrollToOverview = false) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key > todayKey()) return;
@@ -6745,11 +6779,6 @@
     const requested=$('analysisChartMode').value;
     analysisPrefs.chart=analysisPrefs.mode==='multi'&&requested==='bar'?'line':requested;
     saveAnalysisPrefs();renderAdvancedAnalytics();
-  });
-  $('analysisPatternlessFills').addEventListener('change', () => {
-    analysisPrefs.patternlessFills=$('analysisPatternlessFills').checked;
-    saveAnalysisPrefs();
-    renderAdvancedAnalytics();
   });
   $('analysisUnifiedChoices').addEventListener('change', event => {
     const dayFilterSelect = event.target instanceof Element ? event.target.closest('select[data-analysis-day-filter-select]') : null;
