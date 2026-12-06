@@ -1,9 +1,11 @@
-DAYLOG v168 compatibility
-========================
-- This is a settings-only visual refinement to the label-color swatches. The marker glyph uses warm ivory #F2EADF with a subtle cocoa edge and soft shadow instead of pure white.
-- Theme-specific CSS variables tune the outline/shadow for light and dark surfaces. Swatch rims and the selected inner ring use a subtle surface/ink mix; the outer accent selection ring remains.
-- The selector is restricted to `.palette-swatch .label-symbol`; all other marker renderers and chart series retain their v167 colors, shapes, line dashes and patterns.
-- No change to canonical label HEX values, display maps, label IDs, markerIndex, historical labelMarkerIndex, session IDs/timestamps/segments, routines, analysis preferences, storage key, DATA_VERSION 6, JSON backup or merge format.
-- PWA cache `daylog-warm-marker-settings-v168`; v167 is in the known legacy cache list.
-- Standalone HTML and PWA index are byte-identical. ZIP has 20 verified files.
-- Accessibility appearance refinement is not a certification. Physical iOS Safari, screen-reader and user testing remain unperformed.
+DAYLOG v172 COMPATIBILITY
+
+- Application behavior: unchanged from v171.
+- Data format: version 6 (unchanged).
+- JSON backup / merge format: unchanged.
+- Data storage key: `daylog.data.v3` (unchanged).
+- Analysis preference key: `daylog.analysis.v1` (unchanged).
+- `patternlessFills` defaults to true when absent; explicit false restores label-specific fill patterns.
+- `patternlessFills=true`: solid label-color fills in trend/stacked charts, hourly distribution and analysis breakdown meters.
+- Label colors, marker symbols, line styles, aggregation logic, label/session IDs, routine/timer records are unchanged.
+- PWA cache: `daylog-final-stability-v172`; v171 cache is explicitly listed as a legacy cache.

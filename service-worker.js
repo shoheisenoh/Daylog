@@ -1,8 +1,12 @@
-const CACHE_NAME = 'daylog-warm-marker-settings-v168';
+const CACHE_NAME = 'daylog-final-stability-v172';
 const CACHE_PREFIX = 'daylog-complete-';
 // Older DAYLOG builds used different names. Delete only these known cache IDs;
 // Cache Storage is origin-wide, so a broad 'daylog-' prefix could affect another app.
 const LEGACY_DAYLOG_CACHES = new Set([
+  'daylog-analysis-fill-patterns-unified-v171',
+  'daylog-daily-trend-series-color-fix-v170',
+  'daylog-analysis-diagonal-pattern-toggle-v169',
+  'daylog-warm-marker-settings-v168',
   'daylog-accessible-label-palette-and-markers-v167',
   'daylog-analysis-disclosure-inner-panels-flattened-v166',
   'daylog-analysis-heading-duplication-removed-v165',

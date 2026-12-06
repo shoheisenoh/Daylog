@@ -1,9 +1,25 @@
-DAYLOG v168 label settings marker appearance audit
-==================================================
-- Settings color swatches no longer render their glyphs in pure white. The label-owned geometry is shown in a warm ivory (#F2EADF), with a fine cocoa-toned outline and restrained drop shadow for a softer, more tactile presentation.
-- Light and dark themes use their own CSS variables for outline and shadow; the ivory glyph remains consistent and warm. Swatch rims and the selected inner ring use a surface/ink mix instead of a stark white rim; the accent selection ring remains.
-- Scope is limited to `.palette-swatch .label-symbol`. Marker color and rendering in timer, label picker, calendar, history, day breakdown, and analysis remain unchanged.
-- No changes to canonical palette HEX values, theme display HEX maps, markerIndex assignments, chart line styles, chart patterns, data schema, persistence, JSON, timers, routines, or analysis.
-- PWA cache bumped to v168; v167 is registered as a known legacy cache. HTML and PWA index remain byte-identical.
-- Static syntax, duplicate-ID, manifest, ZIP CRC and package parity checks are recorded in TEST-RESULTS.txt.
-- Physical iOS Safari and assistive-technology/user testing not performed.
+DAYLOG v172 RELEASE AUDIT
+
+Scope
+- Final stability audit of v171.
+- No application behavior or data-schema changes.
+- PWA Service Worker cache version advanced to `daylog-final-stability-v172`; v171 cache added to exact legacy cache allowlist.
+
+Independent checks performed in this session
+- Inline JavaScript syntax: pass (Node.js --check).
+- Service Worker syntax: pass (Node.js --check).
+- CSS parse: pass (tinycss2; no parse errors).
+- HTML duplicate IDs: 0.
+- label[for] references: all resolve.
+- ARIA ID references (describedby/labelledby/controls/owns): all resolve.
+- Existing v6 backup fixture: parsed; 6 labels and 30 sessions, IDs unique, basic time intervals valid.
+- PWA ZIP: 20 files, CRC pass, no unsafe archive paths.
+- Manifest JSON and referenced icons: pass.
+- All SVG files parse; all PNG files decode (6 PNG icons).
+- HTML standalone / PWA index: byte-identical.
+- Pattern setting source invariants: default ON, explicit false opts into patterns, settings key unchanged.
+
+Runtime testing limitations
+- Browser interaction testing was not rerun in this final audit because Chromium navigation to both file:// and local HTTP pages was blocked by the host administrator policy (`ERR_BLOCKED_BY_ADMINISTRATOR`).
+- The v171 TEST-RESULTS had recorded previous Chromium interaction tests; this session does not claim to have repeated those runtime tests.
+- Physical iPhone/iPad Safari, installed PWA and real-device offline launch remain untested.

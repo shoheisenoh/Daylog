@@ -1,3 +1,4 @@
+<!-- DAYLOG v172 stability release: application behavior unchanged from v171. -->
 <!doctype html>
 <html lang="ja">
 <head>
@@ -788,6 +789,9 @@
   #ambientEnabled:checked + .ambient-switch-track::after,
   #ambientFollowLabel:checked + .ambient-switch-track::after { transform: translateX(16px); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--surface) 72%, transparent); }
   .ambient-switch input:focus-visible + .ambient-switch-track { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .analysis-pattern-toggle { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+  #analysisPatternlessFills:checked + .ambient-switch-track { border-color: var(--accent-strong); background: var(--accent-strong); box-shadow: 0 1px 2px rgba(54, 35, 23, .16); }
+  #analysisPatternlessFills:checked + .ambient-switch-track::after { transform: translateX(16px); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--surface) 72%, transparent); }
   .ambient-strength-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(120px, 1fr); align-items: center; gap: 12px; color: var(--ink); font-size: 11px; }
   .setting-group-title { margin: 0 0 11px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
   .label-list { display: grid; gap: 11px; }
@@ -1843,7 +1847,12 @@
               <option value="line">折れ線・推移</option>
               <option value="bar">日ごとの棒グラフ</option>
               <option value="ratio">1日の時間割合（%）</option>
-            </select></label></section>
+            </select></label>
+  <label class="ambient-toggle-row analysis-pattern-toggle" for="analysisPatternlessFills">
+    <span class="ambient-toggle-copy"><strong>グラフの塗り模様を省略</strong><small id="analysisPatternlessFillsHelp">オンで斜線・ドット・縦横線・格子などの塗り模様をまとめて省略し、色だけで表示します。オフではラベルごとの模様を表示します。色・図形マーカー・線種は維持します。</small></span>
+    <span class="ambient-switch"><input id="analysisPatternlessFills" type="checkbox" checked aria-describedby="analysisPatternlessFillsHelp"><span class="ambient-switch-track" aria-hidden="true"></span></span>
+  </label>
+</section>
               <div class="analysis-settings-divider" aria-hidden="true"></div>
               <details class="analysis-filter-disclosure" id="analysisWeekdayDetails">
                 <summary aria-controls="analysisWeekdayBody">
@@ -4261,6 +4270,8 @@
     svg.appendChild(marker);
     return marker;
   }
+  // Pattern definitions are kept for the optional patterned-fill mode.
+  // The default display uses solid label colors for a cleaner chart.
   const ANALYSIS_PATTERN_PATHS = Object.freeze([
     'M1 1h0.1',
     'M-2 2 2 -2 M0 8 8 0 M6 10 10 6',
@@ -4327,6 +4338,9 @@
         mode: legacyUnrecordedMode ? 'selected' : (['all','selected','compare','multi'].includes(saved.mode) ? saved.mode : 'all'),
         selectionStyle: saved.selectionStyle === 'multi' || (!saved.selectionStyle && saved.mode === 'multi') ? 'multi' : 'sum',
         chart: ['line','bar','ratio'].includes(saved.chart) ? saved.chart : 'line',
+        // New installs and older preference records default to clean, solid fills.
+        // Explicit false opts back into all label-specific fill patterns.
+        patternlessFills: saved.patternlessFills !== false,
         period: ['week','month','quarter','all','custom'].includes(saved.period) ? saved.period : 'week',
         customStart: typeof saved.customStart === 'string' ? saved.customStart : '',
         customEnd: typeof saved.customEnd === 'string' ? saved.customEnd : '',
@@ -4337,11 +4351,14 @@
         dayExcludeTokens: normalizeAnalysisDayLabelTokens(saved.dayExcludeTokens),
         dayLabelMode: saved.dayLabelMode === 'all' ? 'all' : 'any'
       };
-    } catch { return { mode:'all', selectionStyle:'sum', chart:'line', period:'week', customStart:'', customEnd:'', tokens:[], overlayTokens:[], weekdays:[0,1,2,3,4,5,6], dayIncludeTokens:[], dayExcludeTokens:[], dayLabelMode:'any' }; }
+    } catch { return { mode:'all', selectionStyle:'sum', chart:'line', patternlessFills:true, period:'week', customStart:'', customEnd:'', tokens:[], overlayTokens:[], weekdays:[0,1,2,3,4,5,6], dayIncludeTokens:[], dayExcludeTokens:[], dayLabelMode:'any' }; }
   })();
   let analysisLabelsSignature = '';
   function saveAnalysisPrefs() {
     try { appStorage.setItem(ANALYSIS_PREF_KEY, JSON.stringify(analysisPrefs)); } catch { /* Optional preference only. */ }
+  }
+  function analysisFillPatternClass(color,kind='',name='',explicitIndex=null) {
+    return analysisPrefs.patternlessFills ? '' : labelPatternClass(color,kind,name,explicitIndex);
   }
   function getAnalysisWeekdayPreset(weekdays = analysisPrefs.weekdays) {
     const normalized = normalizeAnalysisWeekdays(weekdays);
@@ -4994,6 +5011,10 @@
     const defs=createTrendSvgElement('defs'); svg.appendChild(defs);
     const patternCache=new Map();
     const patternFill=(item,index)=>{
+      const markerIndex=markerIndexForKind(item.color,item.kind||'',item.name||'',item.markerIndex);
+      // Keep chart fills clean by default; when disabled, restore every
+      // label-specific pattern (dots, diagonal, horizontal/vertical, and grids).
+      if(analysisPrefs.patternlessFills) return item.color;
       const key=`${index}:${item.color}:${item.kind||''}:${item.name||''}`;
       if(!patternCache.has(key)) patternCache.set(key,createAnalysisPattern(defs,`${targetId}-pattern-${index}`,item,index));
       return patternCache.get(key);
@@ -5030,14 +5051,14 @@
       if(chartMode==='bar') {
         const clusterWidth=Math.min(18,Math.max(5,(right-left)/Math.max(1,chartStats.days.length)*.62));
         const running=Array(chartStats.days.length).fill(0);
-        plottedComposition.forEach(item=>{
+        plottedComposition.forEach((item,compositionIndex)=>{
           item.plotted.forEach((value,index)=>{
             const previous=running[index];
             running[index]+=Math.max(0,value);
             if(value<=0) return;
             const x=xAt(index)-clusterWidth/2;
             const yTop=yValue(previous+value), yBottom=yValue(previous);
-            const rect=createTrendSvgElement('rect',{x:x.toFixed(2),y:yTop.toFixed(2),width:clusterWidth,height:Math.max(.5,yBottom-yTop).toFixed(2),fill:patternFill(item,chartComposition.indexOf(item)),stroke:'var(--surface)', 'stroke-width':'.75',class:'analysis-series-bar'});
+            const rect=createTrendSvgElement('rect',{x:x.toFixed(2),y:yTop.toFixed(2),width:clusterWidth,height:Math.max(.5,yBottom-yTop).toFixed(2),fill:patternFill(item,compositionIndex),stroke:'var(--surface)', 'stroke-width':'.75',class:'analysis-series-bar'});
             const share=chartStats.days[index].primaryMs>0?value/(chartMode==='ratio'?chartStats.days[index].primaryMs/Math.max(1,chartStats.days[index].dayMs)*100:chartStats.days[index].primaryMs)*100:0;
             const title=createTrendSvgElement('title');
             title.textContent=`${chartStats.days[index].endKey?`${trendDateLabel(chartStats.days[index].key,true)}〜${trendDateLabel(chartStats.days[index].endKey,true)}`:trendDateLabel(chartStats.days[index].key,true)} · ${item.name}：${fmtDuration(item.values[index])}（選択内 ${share.toFixed(1)}%）`;
@@ -5046,14 +5067,14 @@
         });
       } else {
         const running=Array(chartStats.days.length).fill(0);
-        plottedComposition.forEach(item=>{
+        plottedComposition.forEach((item,compositionIndex)=>{
           const lower=running.slice();
           const upper=item.plotted.map((value,index)=>lower[index]+value);
           const upperPoints=upper.map((value,index)=>({x:xAt(index),y:yValue(value)}));
           const lowerPoints=lower.map((value,index)=>({x:xAt(index),y:yValue(value)}));
           const upperPath=upperPoints.map((point,index)=>`${index?'L':'M'}${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(' ');
           const lowerPath=lowerPoints.slice().reverse().map(point=>`L${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(' ');
-          const area=createTrendSvgElement('path',{d:`${upperPath} ${lowerPath} Z`,fill:patternFill(item,chartComposition.indexOf(item)),class:'analysis-composition-area'});
+          const area=createTrendSvgElement('path',{d:`${upperPath} ${lowerPath} Z`,fill:patternFill(item,compositionIndex),class:'analysis-composition-area'});
           const total=item.values.reduce((sum,value)=>sum+value,0);
           const allTotal=chartComposition.reduce((sum,group)=>sum+group.values.reduce((groupSum,value)=>groupSum+value,0),0);
           const title=createTrendSvgElement('title');title.textContent=`${item.name}：${fmtDuration(total)}（選択内 ${(allTotal>0?total/allTotal*100:0).toFixed(1)}%）`;
@@ -5187,16 +5208,16 @@
       const value=document.createElement('div');value.className='analysis-hour-value';const labelValue=mode==='compare'?available[hour]:main[hour];value.textContent=labelValue>=3600000?`${(labelValue/3600000).toFixed(1)}h`:labelValue>=60000?`${Math.round(labelValue/60000)}m`:'';
       const track=document.createElement('div');track.className='analysis-hour-track';
       if(mode==='compare') {
-        const trackedBar=document.createElement('i');trackedBar.className='analysis-hour-bar label-pattern-13';trackedBar.style.height=`${tracked[hour]/maximum*100}%`;trackedBar.style.backgroundColor='var(--accent-strong)';
-        const unrecordedBar=document.createElement('i');unrecordedBar.className='analysis-hour-bar label-pattern-12';unrecordedBar.style.height=`${unrecorded[hour]/maximum*100}%`;unrecordedBar.style.backgroundColor='#9d8979';track.append(trackedBar,unrecordedBar);
+        const trackedBar=document.createElement('i');trackedBar.className=`analysis-hour-bar ${analysisFillPatternClass('var(--accent-strong)','tracked','記録済み時間',13)}`;trackedBar.style.height=`${tracked[hour]/maximum*100}%`;trackedBar.style.backgroundColor='var(--accent-strong)';
+        const unrecordedBar=document.createElement('i');unrecordedBar.className=`analysis-hour-bar ${analysisFillPatternClass('#9d8979','unrecorded','未記録時間',12)}`;unrecordedBar.style.height=`${unrecorded[hour]/maximum*100}%`;unrecordedBar.style.backgroundColor='#9d8979';track.append(trackedBar,unrecordedBar);
       } else if(composition) {
         [...composition].reverse().forEach(group=>{
           const amount=group.values[hour];
           if(amount<=0) return;
-          const bar=document.createElement('i');bar.className=`analysis-hour-bar ${labelPatternClass(group.color,group.kind||'',group.name||'',group.markerIndex)}`;bar.style.height=`${amount/maximum*100}%`;bar.style.backgroundColor=group.color;bar.title=`${group.name}：${fmtDuration(amount)}`;track.appendChild(bar);
+          const bar=document.createElement('i');bar.className=`analysis-hour-bar ${analysisFillPatternClass(group.color,group.kind||'',group.name||'',group.markerIndex)}`;bar.style.height=`${amount/maximum*100}%`;bar.style.backgroundColor=group.color;bar.title=`${group.name}：${fmtDuration(amount)}`;track.appendChild(bar);
         });
       } else {
-        const isUnrecorded=mode==='unrecorded'||unrecordedOnly;const bar=document.createElement('i');bar.className=`analysis-hour-bar ${isUnrecorded?'label-pattern-12':'label-pattern-14'}`;bar.style.height=`${main[hour]/maximum*100}%`;bar.style.backgroundColor=isUnrecorded?'#9d8979':mode==='selected'?getSelectedAnalysisColor(tokens):'var(--accent-strong)';track.appendChild(bar);
+        const isUnrecorded=mode==='unrecorded'||unrecordedOnly;const bar=document.createElement('i');bar.className=`analysis-hour-bar ${analysisFillPatternClass(isUnrecorded?'#9d8979':'var(--accent-strong)',isUnrecorded?'unrecorded':'tracked',isUnrecorded?'未記録時間':'記録済み時間',isUnrecorded?12:14)}`;bar.style.height=`${main[hour]/maximum*100}%`;bar.style.backgroundColor=isUnrecorded?'#9d8979':mode==='selected'?getSelectedAnalysisColor(tokens):'var(--accent-strong)';track.appendChild(bar);
       }
       const name=document.createElement('div');name.className='analysis-hour-name';name.textContent=hour%3===0?String(hour):'';
       const compositionTitle=composition?composition.map(group=>`${group.name} ${fmtDuration(group.values[hour])}`).join(' / '):'';
@@ -5232,7 +5253,7 @@
       const share=compositionTotal>0?item.ms/compositionTotal*100:0;
       time.textContent=`${fmtDuration(item.ms)} · ${share.toFixed(1)}%`;
       const meter=document.createElement('div');meter.className='analysis-breakdown-meter';
-      const fill=document.createElement('span');fill.className=labelPatternClass(item.color,item.kind||'',item.name||'',item.markerIndex);fill.style.width=`${share}%`;fill.style.backgroundColor=item.color;
+      const fill=document.createElement('span');fill.className=analysisFillPatternClass(item.color,item.kind||'',item.name||'',item.markerIndex);fill.style.width=`${share}%`;fill.style.backgroundColor=item.color;
       meter.appendChild(fill);row.append(name,time,meter);host.appendChild(row);
     });
   }
@@ -5489,6 +5510,7 @@
 
     if(!$('trendDetails')?.open) return;
     $('analysisPeriod').value=analysisPrefs.period;
+    $('analysisPatternlessFills').checked=analysisPrefs.patternlessFills;
     const barOption=$('analysisChartMode').querySelector('option[value="bar"]');
     if(analysisPrefs.mode==='multi' && analysisPrefs.chart==='bar') { analysisPrefs.chart='line'; saveAnalysisPrefs(); }
     if(barOption) barOption.disabled=analysisPrefs.mode==='multi';
@@ -6723,6 +6745,11 @@
     const requested=$('analysisChartMode').value;
     analysisPrefs.chart=analysisPrefs.mode==='multi'&&requested==='bar'?'line':requested;
     saveAnalysisPrefs();renderAdvancedAnalytics();
+  });
+  $('analysisPatternlessFills').addEventListener('change', () => {
+    analysisPrefs.patternlessFills=$('analysisPatternlessFills').checked;
+    saveAnalysisPrefs();
+    renderAdvancedAnalytics();
   });
   $('analysisUnifiedChoices').addEventListener('change', event => {
     const dayFilterSelect = event.target instanceof Element ? event.target.closest('select[data-analysis-day-filter-select]') : null;
