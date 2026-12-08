@@ -1,27 +1,23 @@
-DAYLOG v174 RELEASE AUDIT
+DAYLOG v175 RELEASE AUDIT
 
 Scope
-- Make analysis composition and stacking order follow the user-controlled label order in Settings.
-- Preserve configured sublabel order below each parent label in the analysis selection UI and charts.
-- Refresh analysis selection rows and any open analysis chart immediately after a label reorder in Settings.
-- Apply the same ordering to daily trend composition, hourly composition, selected compositions, multi-series overlays/KPIs/legends, and analysis breakdown.
-- Keep historical-only labels and sublabels visible after configured items.
-- Preserve data format v6, storage keys, backup format, colors, markers, and pattern preference.
-- Advance PWA cache to `daylog-analysis-stack-settings-label-order-v174`; add v173 to exact legacy allowlist.
+- Make incomplete daily tasks immediately identifiable in the daily routine list.
+- Pending daily rows show an explicit 未完了 text chip, a warm left rail, and a subtle tinted row.
+- Completed daily rows show ✓ 完了 while retaining the checkbox and strikethrough styling.
+- Collapsed routine summary and expanded date row expose the count of incomplete daily tasks.
+- Periodic tasks retain their independent stock/streak status and are excluded from the daily pending count.
+- Preserve data format v6, storage keys, routine check history, calculation logic, and JSON backup compatibility.
 
 Independent checks performed
-- Inline JavaScript syntax: Node.js `--check` pass.
-- Service Worker syntax: Node.js `--check` pass.
-- CSS parse: tinycss2; no parse errors.
-- HTML IDs and label/ARIA references: no duplicates or unresolved references.
-- Source-level order tests with deliberately non-alphabetic label IDs, configured sublabel order, historic-only label, and selection tokens entered in reverse order: Settings order preserved.
-- Stacking direction: first Settings label is bottom layer; each subsequent label stacks above. Hourly display reverses DOM insertion to preserve the same visual bottom-to-top order.
-- Breakdown keeps the existing top-eight selection rule, then orders the selected entries by Settings.
-- Data format and relevant calculation code are unchanged.
+- HTML/CSS/JavaScript syntax.
+- HTML IDs and label/ARIA references.
+- Daily task state mapping: unchecked => pending; checked => done; cycle => existing cycle UI.
+- Pending count derived only from daily tasks.
+- Browser interaction on a v6 backup fixture with 14 daily items and 30 sessions plus one synthetic cycle item, including check, uncheck, all-completed state, and day summary refresh.
+- Light/dark theme and multiple viewport widths.
 - PWA ZIP: 20 files, CRC pass, no unsafe archive paths.
-- Manifest JSON and all referenced icons: pass.
-- Standalone HTML and PWA `DAYLOG/index.html`: byte-identical.
+- Manifest and referenced icons pass; standalone HTML and PWA index are byte-identical.
 
 Runtime limitations
-- No new browser/device interaction tests are claimed for this release. If browser navigation is blocked by the execution environment, visual confirmation must be performed on the user's device.
-- Physical iPhone/iPad Safari, installed PWA, and real-device offline behavior remain unverified in this session.
+- Physical iPhone/iPad Safari, installed PWA, and real-device offline behavior remain unverified.
+- Screen-reader validation with users of assistive technology remains unverified.
