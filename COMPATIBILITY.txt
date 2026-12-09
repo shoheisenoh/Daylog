@@ -1,10 +1,8 @@
-DAYLOG v174 COMPATIBILITY
+DAYLOG v176 COMPATIBILITY
 
-- Data format: version 6 (unchanged).
-- Storage keys and JSON backup / cross-device merge formats: unchanged.
-- No migration is required; the change affects only analysis presentation order.
-- Analysis catalog order now follows `data.labels` (the order managed in Settings).
-- Configured sublabels follow each parent's `subLabels` order in both the selection UI and graphs. Reordering a label in Settings refreshes the analysis choice list and, when open, the graph immediately. Historical labels removed from Settings remain available after configured labels in first-seen history order; historical-only sublabels follow configured sublabels.
-- Stacked charts use Settings order from bottom to top: first label in Settings is the bottom layer, next labels stack above it. Hourly distribution uses the same bottom-to-top relationship. Legends, multi-series overlays, and breakdown lists follow the same label order.
-- Calculated durations, overlap normalization, percentages, weekday/date filters, and selection semantics are unchanged.
-- PWA cache: `daylog-analysis-stack-settings-label-order-v174`; v173 is in the exact legacy cache allowlist.
+- Data format: v6 unchanged; JSON backup format unchanged.
+- Cycle success criteria unchanged: at least one unexpired stock token means success line maintained; zero means recovery needed.
+- UI only: cycle task summary and detail now show explicit achieved/unachieved states.
+- Daily task pending counts exclude cycle tasks. Overall summary now displays separate cycle pending information.
+- Stock token IDs/expiry times, periodDays, targetCount, streakCurrent/streakBest/streakHistory, lastBoundaryAt all unchanged.
+- PWA cache: daylog-cycle-task-achievement-state-v176; v175 in legacy cache list.

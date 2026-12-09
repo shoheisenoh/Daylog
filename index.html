@@ -1,8 +1,8 @@
-<!-- DAYLOG v175: daily routine completion states are explicit. -->
+<!-- DAYLOG v176: periodic routine achievement state is explicit. -->
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta name="application-version" content="175">
+  <meta name="application-version" content="176">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f1eb">
@@ -623,11 +623,16 @@
   .routine-edit-save .ui-icon, .routine-edit-cancel .ui-icon { width: 12px; height: 12px; }
   /* 周期タスクは閉じた状態で通常の日課と同じ高さにそろえ、詳細のみ展開表示する。 */
   .routine-item.is-cycle { display: block; padding: 5px 6px 5px 9px; }
+  .routine-item.is-cycle.is-cycle-pending { padding-left: 7px; border-left: 3px solid var(--routine-pending); border-color: var(--routine-pending-line); background: var(--routine-pending-bg); }
+  .routine-item.is-cycle.is-cycle-achieved { padding-left: 7px; border-left: 3px solid color-mix(in srgb, var(--routine-done) 55%, var(--line)); background: color-mix(in srgb, var(--routine-done-bg) 72%, var(--bg)); }
   .routine-cycle-disclosure { display: block; width: 100%; min-width: 0; }
   .routine-cycle-summary { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 34px; padding: 0 1px; border: 0; background: transparent; color: var(--ink); cursor: pointer; list-style: none; text-align: left; -webkit-tap-highlight-color: transparent; }
   .routine-cycle-summary::-webkit-details-marker { display: none; }
   .routine-cycle-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 7px; }
   .routine-cycle-title { min-width: 0; flex: 1 1 auto; overflow: hidden; color: var(--ink); font-size: 11px; line-height: 1.45; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .routine-cycle-state { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-height: 21px; padding: 3px 6px; border: 1px solid transparent; border-radius: 7px; font-size: 8px; line-height: 1; font-weight: 800; white-space: nowrap; }
+  .routine-cycle-state.is-pending { border-color: color-mix(in srgb, var(--routine-pending) 28%, var(--routine-pending-line)); background: color-mix(in srgb, var(--routine-pending-bg) 58%, var(--surface)); color: var(--routine-pending); }
+  .routine-cycle-state.is-achieved { border-color: color-mix(in srgb, var(--routine-done) 24%, var(--line)); background: var(--routine-done-bg); color: var(--routine-done); }
   .routine-cycle-stock-mini { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 27px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--accent-strong); font-size: 8px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .routine-cycle-stock-mini.is-empty { border-color: color-mix(in srgb, #b57950 28%, var(--line)); background: color-mix(in srgb, #b57950 9%, var(--surface-2)); color: #b57950; }
   .routine-cycle-streak-badge { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; flex: 0 0 auto; color: var(--accent-strong); font-size: 10px; line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -658,7 +663,8 @@
   .routine-cycle-streak-current { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
   .routine-cycle-streak-current .routine-flame-icon { width: 13px; height: 13px; flex-basis: 13px; }
   .routine-cycle-status { flex: 0 0 auto; color: var(--accent-strong); font-size: 8px; font-weight: 750; }
-  .routine-cycle-status.is-low { color: #b57950; }
+  .routine-cycle-status.is-low { color: var(--routine-pending); }
+  .routine-cycle-status.is-achieved { color: var(--routine-done); }
   .routine-cycle-bottom { align-items: center; flex-wrap: wrap; }
   .routine-cycle-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .routine-cycle-record, .routine-cycle-quota { min-height: 34px; padding: 0 10px; border-radius: 9px; font: inherit; font-size: 9px; font-weight: 750; }
@@ -5919,14 +5925,19 @@
     const checks = getTodayRoutineChecks(dayKey);
     const { dailyDone, cycleDone, done, dailyTotal, cycleTotal, totalItems, percent } = calculateRoutineAchievement(dailyItems, cycleItems, checks);
     const pendingDaily = Math.max(0, dailyTotal - dailyDone);
+    const pendingCycle = Math.max(0, cycleTotal - cycleDone);
     $('routineSummaryCount').textContent = totalItems ? `${done} / ${totalItems} 完了` : '日課なし';
     const dailyStatusHint = dailyTotal
       ? (pendingDaily ? `未完了 ${pendingDaily}件` : '毎日タスクは全件完了')
       : '毎日タスクなし';
+    const cycleStatusHint = cycleTotal
+      ? (pendingCycle ? `周期未達成 ${pendingCycle}件` : '周期タスクは全件達成')
+      : '';
+    const routineStatusHints = [dailyStatusHint, cycleStatusHint].filter(Boolean).join(' · ');
     $('routineSummaryHint').textContent = totalItems
-      ? `${dailyStatusHint} · ${percent}% 完了${cycleTotal ? ` · 周期達成 ${cycleDone}/${cycleTotal}` : ''}`
+      ? `${routineStatusHints} · ${percent}% 完了`
       : '毎日タスクなし';
-    $('routineSummaryHint').classList.toggle('has-pending', pendingDaily > 0);
+    $('routineSummaryHint').classList.toggle('has-pending', pendingDaily > 0 || pendingCycle > 0);
     const summaryTrack = $('routineSummaryProgressTrack');
     const summaryFill = $('routineSummaryProgressFill');
     summaryTrack.hidden = totalItems === 0;
@@ -5960,7 +5971,7 @@
         const isCycle = item.kind === 'cycle';
         const checked = !isCycle && checks[item.id] === true;
         const row = document.createElement('li');
-        row.className = `routine-item${!isCycle ? (checked ? ' is-done' : ' is-pending') : ''}${isCycle ? ' is-cycle' : ''}`;
+        row.className = `routine-item${!isCycle ? (checked ? ' is-done' : ' is-pending') : ' is-cycle'}`;
         row.dataset.routineId = item.id;
         if (!isCycle) {
           row.setAttribute('aria-label', `${item.text}、${checked ? '完了' : '未完了'}`);
@@ -5968,6 +5979,9 @@
         } else {
           const maxStock = Math.max(1, maxRoutineStock(item.targetCount));
           const stock = Math.max(0, Math.min(maxStock, Number.isFinite(item.stockTokens?.length) ? item.stockTokens.length : 0));
+          const cycleAchieved = stock >= 1;
+          row.classList.add(cycleAchieved ? 'is-cycle-achieved' : 'is-cycle-pending');
+          row.setAttribute('aria-label', `${item.text}、${cycleAchieved ? '達成中' : '未達成'}、ストック ${stock}回 / 最大 ${maxStock}回`);
           const interval = routineIntervalMs(item.periodDays,item.targetCount);
           const nextExpiry = item.stockTokens.reduce((min,token) => Math.min(min,token.expiresAt), Infinity);
           const nextText = Number.isFinite(nextExpiry) ? `次のストック減少まで ${formatRoutineDuration(Math.max(0,nextExpiry-Date.now()))}` : 'ストックなし · 実行を記録して回復';
@@ -5978,7 +5992,7 @@
           const successLeft = Math.max(0, Math.min(100, 1 / maxStock * 100));
           const cycleId = escapeHtml(item.id);
           const cycleTitle = escapeHtml(item.text);
-          row.innerHTML = `<details class="routine-cycle-disclosure" data-cycle-id="${cycleId}"><summary class="routine-cycle-summary" aria-label="${cycleTitle}、ストック ${stock}回 / 最大 ${maxStock}回、詳細を開閉"><span class="routine-cycle-title">${cycleTitle}</span><span class="routine-cycle-stock-mini${stock===0?' is-empty':''}" aria-label="ストック ${stock}回 / 最大 ${maxStock}回" title="ストック ${stock}回 / 最大 ${maxStock}回">${stock}/${maxStock}</span><span class="routine-cycle-streak-badge" aria-label="連続成功 ${item.streakCurrent}日">${routineFlameSvgMarkup()}<span>${item.streakCurrent}日</span></span><svg class="routine-cycle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="routine-cycle-detail"><div class="routine-cycle-card"><div class="routine-cycle-head"><div><div class="routine-cycle-meta">${item.periodDays}日間に${item.targetCount}回 · ${formatRoutineDuration(interval)}ごとに1回分減少</div></div><div class="routine-cycle-stock-value">${stock} / ${maxStock}回<span class="routine-cycle-stock-caption">目標比 ${percentOfGoal}%</span></div></div><div class="routine-cycle-track" role="progressbar" aria-label="${cycleTitle}のストック" aria-valuemin="0" aria-valuemax="${maxStock}" aria-valuenow="${stock}" aria-valuetext="${stock}回、最大${maxStock}回"><span class="routine-cycle-goal-zone" style="width:${goalWidth}%"></span><span class="routine-cycle-buffer-zone" style="left:${goalWidth}%;width:${Math.max(0,100-goalWidth)}%"></span><span class="routine-cycle-stock-fill" style="width:${fillWidth}%;--normal-share:${normalShare}%"></span><span class="routine-cycle-success-mark" style="left:${successLeft}%"></span><span class="routine-cycle-goal-mark" style="left:${goalWidth}%"></span></div><div class="routine-cycle-scale"><span>0</span><span>成功ライン 1回</span><span>通常目標 ${item.targetCount}回</span><span>最大 ${maxStock}回</span></div><div class="routine-cycle-legend"><span><i style="background:var(--accent-strong)"></i>通常ストック</span><span><i style="background:#c49a63"></i>予備ストック</span></div><div class="routine-cycle-streak-row"><span class="routine-cycle-streak-current">${routineFlameSvgMarkup()}現在の連続記録 ${item.streakCurrent}日 · 最長 ${item.streakBest}日</span><span class="routine-cycle-status${stock<1?' is-low':''}">${stock>=1?'成功ライン維持':'ストック回復が必要'}</span></div><div class="routine-cycle-bottom"><div class="routine-cycle-buttons"><button class="routine-cycle-record" type="button" data-cycle-record="${cycleId}" ${stock>=maxStock?'disabled':''}>${stock>=maxStock?'ストック満タン':'✓ 実行完了'}</button><button class="routine-cycle-quota" type="button" data-cycle-quota="${cycleId}" ${stock<=0?'disabled':''}>＋ ノルマ追加</button></div><span class="routine-cycle-next">${nextText}</span></div></div></div></details>`;
+          row.innerHTML = `<details class="routine-cycle-disclosure" data-cycle-id="${cycleId}"><summary class="routine-cycle-summary" aria-label="${cycleTitle}、ストック ${stock}回 / 最大 ${maxStock}回、詳細を開閉"><span class="routine-cycle-title">${cycleTitle}</span><span class="routine-cycle-state ${cycleAchieved?'is-achieved':'is-pending'}">${cycleAchieved?'✓ 達成中':'未達成'}</span><span class="routine-cycle-stock-mini${stock===0?' is-empty':''}" aria-label="ストック ${stock}回 / 最大 ${maxStock}回" title="ストック ${stock}回 / 最大 ${maxStock}回">${stock}/${maxStock}</span><span class="routine-cycle-streak-badge" aria-label="連続成功 ${item.streakCurrent}日">${routineFlameSvgMarkup()}<span>${item.streakCurrent}日</span></span><svg class="routine-cycle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="routine-cycle-detail"><div class="routine-cycle-card"><div class="routine-cycle-head"><div><div class="routine-cycle-meta">${item.periodDays}日間に${item.targetCount}回 · ${formatRoutineDuration(interval)}ごとに1回分減少</div></div><div class="routine-cycle-stock-value">${stock} / ${maxStock}回<span class="routine-cycle-stock-caption">目標比 ${percentOfGoal}%</span></div></div><div class="routine-cycle-track" role="progressbar" aria-label="${cycleTitle}のストック" aria-valuemin="0" aria-valuemax="${maxStock}" aria-valuenow="${stock}" aria-valuetext="${stock}回、最大${maxStock}回"><span class="routine-cycle-goal-zone" style="width:${goalWidth}%"></span><span class="routine-cycle-buffer-zone" style="left:${goalWidth}%;width:${Math.max(0,100-goalWidth)}%"></span><span class="routine-cycle-stock-fill" style="width:${fillWidth}%;--normal-share:${normalShare}%"></span><span class="routine-cycle-success-mark" style="left:${successLeft}%"></span><span class="routine-cycle-goal-mark" style="left:${goalWidth}%"></span></div><div class="routine-cycle-scale"><span>0</span><span>成功ライン 1回</span><span>通常目標 ${item.targetCount}回</span><span>最大 ${maxStock}回</span></div><div class="routine-cycle-legend"><span><i style="background:var(--accent-strong)"></i>通常ストック</span><span><i style="background:#c49a63"></i>予備ストック</span></div><div class="routine-cycle-streak-row"><span class="routine-cycle-streak-current">${routineFlameSvgMarkup()}現在の連続記録 ${item.streakCurrent}日 · 最長 ${item.streakBest}日</span><span class="routine-cycle-state ${cycleAchieved?'is-achieved':'is-pending'}">${cycleAchieved?'✓ 達成中 · 成功ライン維持':'未達成 · ストック回復が必要'}</span></div><div class="routine-cycle-bottom"><div class="routine-cycle-buttons"><button class="routine-cycle-record" type="button" data-cycle-record="${cycleId}" ${stock>=maxStock?'disabled':''}>${stock>=maxStock?'ストック満タン':'✓ 実行完了'}</button><button class="routine-cycle-quota" type="button" data-cycle-quota="${cycleId}" ${stock<=0?'disabled':''}>＋ ノルマ追加</button></div><span class="routine-cycle-next">${nextText}</span></div></div></div></details>`;
           const cycleDisclosure = row.querySelector('.routine-cycle-disclosure');
           if (expandedCycleIds.has(item.id)) cycleDisclosure.open = true;
         }

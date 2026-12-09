@@ -1,23 +1,20 @@
-DAYLOG v175 RELEASE AUDIT
+DAYLOG v176 RELEASE AUDIT
 
 Scope
-- Make incomplete daily tasks immediately identifiable in the daily routine list.
-- Pending daily rows show an explicit 未完了 text chip, a warm left rail, and a subtle tinted row.
-- Completed daily rows show ✓ 完了 while retaining the checkbox and strikethrough styling.
-- Collapsed routine summary and expanded date row expose the count of incomplete daily tasks.
-- Periodic tasks retain their independent stock/streak status and are excluded from the daily pending count.
-- Preserve data format v6, storage keys, routine check history, calculation logic, and JSON backup compatibility.
+- Make periodic task achievement state as explicit as daily task completion state.
+- Existing success criterion is unchanged: one or more unexpired stock tokens = achieved; zero = unachieved.
+- Cycle row state chip is visible while collapsed; expanded detail repeats the state.
+- Row uses the existing warm pending and muted green achieved color language.
+- Overall routine summary reports cycle-unachieved count separately from daily pending count.
+- No changes to stock token IDs/expiry, periodDays, targetCount, streak history, daily checks, or achievement calculation.
+- Data version v6 and JSON backup format unchanged.
 
-Independent checks performed
-- HTML/CSS/JavaScript syntax.
-- HTML IDs and label/ARIA references.
-- Daily task state mapping: unchecked => pending; checked => done; cycle => existing cycle UI.
-- Pending count derived only from daily tasks.
-- Browser interaction on a v6 backup fixture with 14 daily items and 30 sessions plus one synthetic cycle item, including check, uncheck, all-completed state, and day summary refresh.
-- Light/dark theme and multiple viewport widths.
-- PWA ZIP: 20 files, CRC pass, no unsafe archive paths.
-- Manifest and referenced icons pass; standalone HTML and PWA index are byte-identical.
+Tests
+- Chromium UI test with 14 daily items plus two cycle items at stock 0 and stock 1.
+- Status chip/row class, detail display, cycle record transition 0 -> 1 and summary refresh.
+- Daily pending count remains separate from cycle states.
+- Light/dark and 7 viewport widths; no horizontal overflow; zero runtime JS errors.
+- Node JS checks, CSS parse, HTML ID/ARIA check.
+- PWA ZIP 20 files / CRC pass / manifest icons pass / standalone-PWA index parity.
 
-Runtime limitations
-- Physical iPhone/iPad Safari, installed PWA, and real-device offline behavior remain unverified.
-- Screen-reader validation with users of assistive technology remains unverified.
+Not tested on physical iOS Safari, installed PWA, actual offline device, or with assistive-technology users.
