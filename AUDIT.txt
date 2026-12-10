@@ -1,20 +1,22 @@
-DAYLOG v176 RELEASE AUDIT
+DAYLOG v178 STABILITY AUDIT
 
 Scope
-- Make periodic task achievement state as explicit as daily task completion state.
-- Existing success criterion is unchanged: one or more unexpired stock tokens = achieved; zero = unachieved.
-- Cycle row state chip is visible while collapsed; expanded detail repeats the state.
-- Row uses the existing warm pending and muted green achieved color language.
-- Overall routine summary reports cycle-unachieved count separately from daily pending count.
-- No changes to stock token IDs/expiry, periodDays, targetCount, streak history, daily checks, or achievement calculation.
-- Data version v6 and JSON backup format unchanged.
+- Preserve the v177 quick correction feature inside the existing auto-stop disclosure.
+- Make session correction, undo and auto-stop confirmation rollback-safe when storage writes fail.
+- Keep undo reachable if an edited session no longer sorts as the newest completed session.
 
-Tests
-- Chromium UI test with 14 daily items plus two cycle items at stock 0 and stock 1.
-- Status chip/row class, detail display, cycle record transition 0 -> 1 and summary refresh.
-- Daily pending count remains separate from cycle states.
-- Light/dark and 7 viewport widths; no horizontal overflow; zero runtime JS errors.
-- Node JS checks, CSS parse, HTML ID/ARIA check.
-- PWA ZIP 20 files / CRC pass / manifest icons pass / standalone-PWA index parity.
+Data and compatibility
+- Data version remains v6; JSON export/import shape unchanged.
+- No new persistent fields.
+- Correction still updates only the selected segment end and session end/status/review fields.
+- Existing timer and auto-stop scheduling resume after undo via active-session cache refresh.
 
-Not tested on physical iOS Safari, installed PWA, actual offline device, or with assistive-technology users.
+Verification
+- Chromium: running backdate, completed edit, custom datetime, undo, overlap rejection, pending review, paused guard.
+- Storage fault injection: QuotaExceededError for correction and undo; rollback verified.
+- Sort-order change: undo remains available and restores the edited session.
+- Seven responsive widths, no horizontal overflow, zero runtime page errors.
+- Node syntax, CSS parser, HTML ID/ARIA, PWA ZIP CRC/parity and manifest assets.
+
+Limitations
+- Physical iOS Safari/PWA offline and assistive-technology testing not performed.

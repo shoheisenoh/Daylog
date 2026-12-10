@@ -1,8 +1,8 @@
-<!-- DAYLOG v176: periodic routine achievement state is explicit. -->
+<!-- DAYLOG v178: stabilized quick correction of the latest session end time is integrated into the auto-stop disclosure. -->
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta name="application-version" content="176">
+  <meta name="application-version" content="178">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f1eb">
@@ -725,12 +725,21 @@
   .auto-stop-active-note { margin: 10px 0 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
   .auto-stop-card.is-active .auto-stop-fields { opacity: .72; }
   .auto-stop-review[hidden] { display: none !important; }
-  .auto-stop-review-title { margin: 0 0 5px; font-size: 12px; font-weight: 720; }
+  .auto-stop-review { margin: 15px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); }
+  .auto-stop-review-title { margin: 0 0 5px; font-size: 12px; font-weight: 760; }
   .auto-stop-review-text { margin: 0 0 11px; color: var(--muted); font-size: 10px; line-height: 1.65; }
+  .auto-stop-quick-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: 700; }
+  .auto-stop-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+  .auto-stop-quick-btn { min-width: 0; min-height: 36px; padding: 0 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--ink); font-size: 10px; font-weight: 700; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+  .auto-stop-quick-btn[aria-pressed="true"] { border-color: var(--accent-strong); background: var(--accent-soft); color: var(--accent-strong); }
+  .auto-stop-quick-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .auto-stop-quick-preview { min-height: 17px; margin: 8px 0 10px; color: var(--accent-strong); font-size: 10px; font-weight: 700; line-height: 1.5; }
   .auto-stop-review-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; }
   .auto-stop-review-row label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 650; }
   .auto-stop-review-row input { width: 100%; min-width: 0; height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font-size: 11px; }
   .auto-stop-review-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .auto-stop-review-actions [hidden] { display: none !important; }
+  .auto-stop-undo { color: var(--accent-strong); }
   .label-auto-stop { display: grid; gap: 7px; min-width: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
   .label-auto-stop-title { color: var(--muted); font-size: 10px; font-weight: 700; }
   .label-auto-values { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; width: 100%; min-width: 0; }
@@ -1580,10 +1589,10 @@
       </div>
     </section>
 
-    <details class="auto-stop-card auto-stop-disclosure" id="autoStopPanel" aria-label="今回の自動終了設定">
+    <details class="auto-stop-card auto-stop-disclosure" id="autoStopPanel" aria-label="自動終了設定と直近セッションの時刻修正">
       <summary>
         <div class="auto-stop-head">
-          <div><strong>今回の自動終了</strong><p id="autoStopHint">選択中のラベルに設定した自動終了を使います。</p></div>
+          <div><strong>自動終了</strong><p id="autoStopHint">選択中のラベルに設定した自動終了を使います。</p></div>
           <span class="auto-stop-badge" id="autoStopBadge">ラベル設定</span>
         </div>
         <svg class="auto-stop-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -1604,19 +1613,30 @@
           </label>
         </div>
         <p class="auto-stop-active-note" id="autoStopActiveNote">計測を始める前に、この回の自動終了方法を設定できます。</p>
+        <section class="auto-stop-review" id="autoStopReview" aria-live="polite" hidden>
+          <h3 class="auto-stop-review-title" id="autoStopReviewTitle">直近セッションの終了時刻を修正</h3>
+          <p class="auto-stop-review-text" id="autoStopReviewText">切り忘れた場合は、直近セッションの終了時刻を調整できます。</p>
+          <span class="auto-stop-quick-label">終了時刻を簡単に戻す</span>
+          <div class="auto-stop-quick-grid" id="autoStopQuickButtons" role="group" aria-label="現在からさかのぼって終了時刻を設定">
+            <button class="auto-stop-quick-btn" type="button" data-quick-minutes="15" aria-pressed="false">15分前</button>
+            <button class="auto-stop-quick-btn" type="button" data-quick-minutes="30" aria-pressed="false">30分前</button>
+            <button class="auto-stop-quick-btn" type="button" data-quick-minutes="60" aria-pressed="false">1時間前</button>
+            <button class="auto-stop-quick-btn" type="button" data-quick-minutes="120" aria-pressed="false">2時間前</button>
+          </div>
+          <p class="auto-stop-quick-preview" id="autoStopQuickPreview" role="status">終了時刻を選択してください。</p>
+          <div class="auto-stop-review-row">
+            <label for="autoStopReviewTime"><span id="autoStopReviewTimeLabel">修正後の終了時刻</span>
+              <input id="autoStopReviewTime" type="datetime-local" step="60">
+            </label>
+            <button class="small-action primary" id="saveAutoStopReview" type="button">この時刻に修正</button>
+          </div>
+          <div class="auto-stop-review-actions">
+            <button class="small-action" id="confirmAutoStopReview" type="button" hidden>自動終了時刻を確認</button>
+            <button class="small-action auto-stop-undo" id="undoAutoStopCorrection" type="button" hidden>元に戻す</button>
+          </div>
+        </section>
       </div>
     </details>
-    <section class="auto-stop-review" id="autoStopReview" aria-live="polite" hidden>
-      <h3 class="auto-stop-review-title">自動終了しました</h3>
-      <p class="auto-stop-review-text" id="autoStopReviewText">終了時刻を確認してください。必要なら、あとから修正できます。</p>
-      <div class="auto-stop-review-row">
-        <label for="autoStopReviewTime">記録上の終了時刻
-          <input id="autoStopReviewTime" type="datetime-local" step="60">
-        </label>
-        <button class="small-action primary" id="saveAutoStopReview" type="button">時刻を保存</button>
-      </div>
-      <div class="auto-stop-review-actions"><button class="small-action" id="confirmAutoStopReview" type="button">この時刻で確定</button></div>
-    </section>
 
     <div class="routine-wrap">
       <details class="routine-disclosure" id="routineDetails">
@@ -3221,10 +3241,77 @@
     return data.sessions.filter(session => session.status === 'done' && session.autoStopReview === true)
       .sort((a,b) => (b.endedAt || 0) - (a.endedAt || 0))[0] || null;
   }
+  function getSessionEndStamp(session) {
+    if (Number.isFinite(session?.endedAt)) return session.endedAt;
+    const ends = (session?.segments || []).map(segment => segment.endAt).filter(Number.isFinite);
+    return ends.length ? Math.max(...ends) : 0;
+  }
+  function getAutoStopQuickEditTarget() {
+    const active = getActive();
+    if (active?.status === 'running') {
+      let segmentIndex = -1;
+      for (let i = active.segments.length - 1; i >= 0; i--) {
+        if (active.segments[i].endAt == null) { segmentIndex = i; break; }
+      }
+      return segmentIndex >= 0 ? { session:active, kind:'running', segmentIndex } : { session:active, kind:'paused', segmentIndex:-1 };
+    }
+    if (active?.status === 'paused') return { session:active, kind:'paused', segmentIndex:-1 };
+    const session = data.sessions.filter(item => item.status === 'done' && getSessionEndStamp(item) > 0 && item.segments?.length)
+      .sort((a,b) => getSessionEndStamp(b) - getSessionEndStamp(a))[0] || null;
+    if (!session) return null;
+    let segmentIndex = Number.isInteger(session.autoStopReviewSegmentIndex) && session.autoStopReviewSegmentIndex >= 0 && session.autoStopReviewSegmentIndex < session.segments.length
+      ? session.autoStopReviewSegmentIndex : -1;
+    if (segmentIndex < 0) {
+      for (let i = session.segments.length - 1; i >= 0; i--) {
+        if (Number.isFinite(session.segments[i].endAt)) { segmentIndex = i; break; }
+      }
+    }
+    return segmentIndex >= 0 ? { session, kind:'done', segmentIndex } : null;
+  }
   function toLocalDateTimeInput(timestamp) {
     const date = new Date(timestamp);
     const pad = value => String(value).padStart(2,'0');
     return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+  function hasAutoStopCorrectionOverlap(targetSession, targetSegmentIndex, candidateEndAt) {
+    const targetSegment = targetSession?.segments?.[targetSegmentIndex];
+    if (!targetSegment) return true;
+    const targetStartAt = targetSegment.startAt;
+    for (const other of data.sessions) {
+      if (other === targetSession) continue;
+      for (const segment of other.segments || []) {
+        const otherEndAt = Number.isFinite(segment.endAt) ? segment.endAt : (other.status === 'running' ? Date.now() : segment.startAt);
+        if (Math.max(targetStartAt, segment.startAt) < Math.min(candidateEndAt, otherEndAt)) return true;
+      }
+    }
+    return false;
+  }
+  function isAutoStopCorrectionValid(target, candidateEndAt) {
+    if (!target || target.kind === 'paused' || !Number.isFinite(candidateEndAt)) return false;
+    const segment = target.session.segments[target.segmentIndex];
+    if (!segment || candidateEndAt < segment.startAt || candidateEndAt > Date.now()) return false;
+    return !hasAutoStopCorrectionOverlap(target.session, target.segmentIndex, candidateEndAt);
+  }
+  let autoStopQuickTargetKey = '';
+  let autoStopCorrectionUndo = null;
+  function formatAutoStopCorrectionTime(timestamp) {
+    return new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(timestamp));
+  }
+  function updateAutoStopCorrectionPreview() {
+    const input = $('autoStopReviewTime');
+    const preview = $('autoStopQuickPreview');
+    const value = input.value ? new Date(input.value).getTime() : NaN;
+    const target = getAutoStopQuickEditTarget();
+    const valid = isAutoStopCorrectionValid(target, value);
+    preview.textContent = Number.isFinite(value)
+      ? (valid ? `修正後：${formatAutoStopCorrectionTime(value)} に終了します。` : 'この時刻には修正できません。開始時刻・他のセッションとの重なりを確認してください。')
+      : '終了時刻を選択してください。';
+    $('saveAutoStopReview').disabled = !valid;
+    $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(button => {
+      const selected = button.dataset.selected === 'true';
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      button.classList.toggle('is-selected', selected);
+    });
   }
   function processAutoStopExpiry(now = Date.now()) {
     const active = getActive();
@@ -3657,13 +3744,51 @@
   }
   function renderAutoStopReview() {
     const panel = $('autoStopReview');
-    const session = getAutoStopReviewSession();
-    if (!session) { panel.hidden = true; return; }
-    panel.hidden = false;
-    $('autoStopReviewText').textContent = `「${session.labelName}」は ${fmtTime(session.endedAt)} に自動終了しました。終了時刻が実際と違う場合は修正できます。`;
+    const target = getAutoStopQuickEditTarget();
     const input = $('autoStopReviewTime');
-    if (document.activeElement !== input) input.value = toLocalDateTimeInput(session.endedAt || Date.now());
+    const quickButtons = $('autoStopQuickButtons');
+    const saveButton = $('saveAutoStopReview');
+    const confirmButton = $('confirmAutoStopReview');
+    const undoButton = $('undoAutoStopCorrection');
+    if (!target) {
+      panel.hidden = true;
+      autoStopQuickTargetKey = '';
+      return;
+    }
+    panel.hidden = false;
+    const {session,kind,segmentIndex} = target;
+    const targetKey = `${session.id}:${kind}:${segmentIndex}`;
+    const changedTarget = autoStopQuickTargetKey !== targetKey;
+    autoStopQuickTargetKey = targetKey;
+    const segment = session.segments[segmentIndex];
+    if (kind === 'running') {
+      $('autoStopReviewText').textContent = `「${labelPath(session.labelName, session.subLabelName)}」を計測中です。切り忘れた場合は、実際に終えた時刻を選んで記録できます。`;
+      $('autoStopReviewTimeLabel').textContent = '修正後の終了時刻';
+    } else if (kind === 'paused') {
+      $('autoStopReviewText').textContent = `「${labelPath(session.labelName, session.subLabelName)}」は一時停止中です。終了時刻の修正は、計測を再開するか終了してから行えます。`;
+      $('autoStopReviewTimeLabel').textContent = '修正後の終了時刻';
+    } else {
+      $('autoStopReviewText').textContent = `直近の「${labelPath(session.labelName, session.subLabelName)}」は ${fmtDateLong(todayKey(new Date(session.endedAt || getSessionEndStamp(session))))} ${fmtTime(session.endedAt || getSessionEndStamp(session))} に終了した記録です。終了時刻だけを調整できます。`;
+      $('autoStopReviewTimeLabel').textContent = '修正後の終了時刻';
+    }
+    if (changedTarget) {
+      input.value = toLocalDateTimeInput(kind === 'running' ? Date.now() : (session.endedAt || getSessionEndStamp(session) || Date.now()));
+      quickButtons.querySelectorAll('[data-quick-minutes]').forEach(button => { button.dataset.selected = 'false'; button.setAttribute('aria-pressed','false'); });
+    }
+    const canEdit = kind !== 'paused';
+    input.disabled = !canEdit;
+    input.min = segment ? toLocalDateTimeInput(segment.startAt) : '';
     input.max = toLocalDateTimeInput(Date.now());
+    quickButtons.querySelectorAll('[data-quick-minutes]').forEach(button => {
+      const offset = Number(button.dataset.quickMinutes);
+      const candidate = new Date(toLocalDateTimeInput(Date.now() - offset * 60000)).getTime();
+      button.disabled = !canEdit || !isAutoStopCorrectionValid(target, candidate);
+    });
+    saveButton.disabled = !canEdit;
+    confirmButton.hidden = !(kind === 'done' && session.autoStopReview === true);
+    confirmButton.disabled = kind !== 'done';
+    undoButton.hidden = !(autoStopCorrectionUndo && data.sessions.some(item => item.id === autoStopCorrectionUndo.sessionId));
+    updateAutoStopCorrectionPreview();
   }
   function updateAutoStopOverrideFromControls() {
     autoStopOverride = normalizeAutoStop({ mode:$('autoStopMode').value, durationMinutes:$('autoStopDuration').value, time:$('autoStopTime').value });
@@ -5674,28 +5799,111 @@
   $('autoStopMode').addEventListener('change', () => { if (getActive()) return; updateAutoStopOverrideFromControls(); renderAutoStopControls(); });
   $('autoStopDuration').addEventListener('change', () => { if (getActive()) return; updateAutoStopOverrideFromControls(); renderAutoStopControls(); });
   $('autoStopTime').addEventListener('change', () => { if (getActive()) return; updateAutoStopOverrideFromControls(); renderAutoStopControls(); });
+  $('autoStopQuickButtons').addEventListener('click', event => {
+    const button = event.target.closest('[data-quick-minutes]');
+    if (!button || button.disabled) return;
+    const offset = Number(button.dataset.quickMinutes);
+    const target = getAutoStopQuickEditTarget();
+    if (!target || target.kind === 'paused') return;
+    const candidate = new Date(toLocalDateTimeInput(Date.now() - offset * 60000)).getTime();
+    if (!isAutoStopCorrectionValid(target, candidate)) { showToast('この時刻には修正できません'); return; }
+    $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(item => { item.dataset.selected = item === button ? 'true' : 'false'; });
+    $('autoStopReviewTime').value = toLocalDateTimeInput(candidate);
+    updateAutoStopCorrectionPreview();
+  });
+  $('autoStopReviewTime').addEventListener('input', () => {
+    $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(item => { item.dataset.selected = 'false'; });
+    updateAutoStopCorrectionPreview();
+  });
   $('saveAutoStopReview').addEventListener('click', () => {
-    const session = getAutoStopReviewSession();
+    const target = getAutoStopQuickEditTarget();
     const value = $('autoStopReviewTime').value;
     const newEndAt = value ? new Date(value).getTime() : NaN;
-    if (!session || !Number.isFinite(newEndAt)) { showToast('終了時刻を入力してください'); return; }
-    if (newEndAt < session.createdAt || newEndAt > Date.now() + 60000) { showToast('終了時刻は開始時刻以降、現在までの範囲で指定してください'); return; }
-    const index = session.autoStopReviewSegmentIndex;
-    if (Number.isInteger(index) && index >= 0 && session.segments[index]) {
-      if (newEndAt < session.segments[index].startAt) { showToast('終了時刻は最後の計測開始時刻より後にしてください'); return; }
-      session.segments[index].endAt = newEndAt;
-    }
-    session.endedAt = newEndAt;
+    if (!target || target.kind === 'paused' || !Number.isFinite(newEndAt)) { showToast('終了時刻を選択してください'); return; }
+    if (!isAutoStopCorrectionValid(target, newEndAt)) { showToast('開始時刻より前、現在より後、または他のセッションと重なる時刻には修正できません'); return; }
+    const {session,kind,segmentIndex} = target;
+    const segment = session.segments[segmentIndex];
+    autoStopCorrectionUndo = {
+      sessionId:session.id,
+      status:session.status,
+      endedAt:session.endedAt,
+      autoStopAt:session.autoStopAt,
+      autoStopRemainingMs:session.autoStopRemainingMs,
+      autoStopReview:session.autoStopReview,
+      autoStopReviewSegmentIndex:session.autoStopReviewSegmentIndex,
+      segmentIndex,
+      segmentEndAt:segment.endAt
+    };
+    segment.endAt = newEndAt;
+    session.endedAt = Math.max(...session.segments.map(item => Number.isFinite(item.endAt) ? item.endAt : 0));
+    session.autoStopAt = null;
+    session.autoStopRemainingMs = null;
+    session.status = 'done';
     session.autoStopReview = false;
     session.autoStopReviewSegmentIndex = -1;
-    save(); renderAll(); showToast('終了時刻を修正しました');
+    // Do not leave a half-applied correction in memory when storage is unavailable.
+    if (!save()) {
+      session.status = autoStopCorrectionUndo.status;
+      session.endedAt = autoStopCorrectionUndo.endedAt;
+      session.autoStopAt = autoStopCorrectionUndo.autoStopAt;
+      session.autoStopRemainingMs = autoStopCorrectionUndo.autoStopRemainingMs;
+      session.autoStopReview = autoStopCorrectionUndo.autoStopReview;
+      session.autoStopReviewSegmentIndex = autoStopCorrectionUndo.autoStopReviewSegmentIndex;
+      segment.endAt = autoStopCorrectionUndo.segmentEndAt;
+      autoStopCorrectionUndo = null;
+      renderAll();
+      return;
+    }
+    if (kind === 'running') resetActiveSessionCache(null);
+    renderAll(); showToast('直近セッションの終了時刻を修正しました');
   });
   $('confirmAutoStopReview').addEventListener('click', () => {
-    const session = getAutoStopReviewSession();
-    if (!session) return;
+    const target = getAutoStopQuickEditTarget();
+    const session = target?.kind === 'done' ? target.session : null;
+    if (!session || session.autoStopReview !== true) return;
+    const previousReview = session.autoStopReview;
+    const previousIndex = session.autoStopReviewSegmentIndex;
     session.autoStopReview = false;
     session.autoStopReviewSegmentIndex = -1;
-    save(); renderAll(); showToast('終了時刻を確定しました');
+    if (!save()) {
+      session.autoStopReview = previousReview;
+      session.autoStopReviewSegmentIndex = previousIndex;
+      renderAll();
+      return;
+    }
+    renderAll(); showToast('自動終了時刻を確認しました');
+  });
+  $('undoAutoStopCorrection').addEventListener('click', () => {
+    const undo = autoStopCorrectionUndo;
+    const session = undo && data.sessions.find(item => item.id === undo.sessionId);
+    if (!undo || !session || !session.segments[undo.segmentIndex]) { autoStopCorrectionUndo = null; renderAll(); return; }
+    const correctedState = {
+      status:session.status, endedAt:session.endedAt, autoStopAt:session.autoStopAt,
+      autoStopRemainingMs:session.autoStopRemainingMs, autoStopReview:session.autoStopReview,
+      autoStopReviewSegmentIndex:session.autoStopReviewSegmentIndex,
+      segmentEndAt:session.segments[undo.segmentIndex].endAt
+    };
+    session.status = undo.status;
+    session.endedAt = undo.endedAt;
+    session.autoStopAt = undo.autoStopAt;
+    session.autoStopRemainingMs = undo.autoStopRemainingMs;
+    session.autoStopReview = undo.autoStopReview;
+    session.autoStopReviewSegmentIndex = undo.autoStopReviewSegmentIndex;
+    session.segments[undo.segmentIndex].endAt = undo.segmentEndAt;
+    if (!save()) {
+      session.status = correctedState.status;
+      session.endedAt = correctedState.endedAt;
+      session.autoStopAt = correctedState.autoStopAt;
+      session.autoStopRemainingMs = correctedState.autoStopRemainingMs;
+      session.autoStopReview = correctedState.autoStopReview;
+      session.autoStopReviewSegmentIndex = correctedState.autoStopReviewSegmentIndex;
+      session.segments[undo.segmentIndex].endAt = correctedState.segmentEndAt;
+      renderAll();
+      return;
+    }
+    autoStopCorrectionUndo = null;
+    resetActiveSessionCache();
+    renderAll(); showToast('修正前の終了時刻に戻しました');
   });
   labelTrigger.addEventListener('click',()=>{if(labelMenu.hidden)openTimerLabelMenu();else closeTimerLabelMenu();});
   labelTrigger.addEventListener('animationend',event=>{if(event.animationName==='picker-selection-soft')labelTrigger.classList.remove('selection-feedback');});

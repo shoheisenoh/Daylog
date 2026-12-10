@@ -1,8 +1,11 @@
-DAYLOG v176 COMPATIBILITY
+DAYLOG v178 COMPATIBILITY
 
-- Data format: v6 unchanged; JSON backup format unchanged.
-- Cycle success criteria unchanged: at least one unexpired stock token means success line maintained; zero means recovery needed.
-- UI only: cycle task summary and detail now show explicit achieved/unachieved states.
-- Daily task pending counts exclude cycle tasks. Overall summary now displays separate cycle pending information.
-- Stock token IDs/expiry times, periodDays, targetCount, streakCurrent/streakBest/streakHistory, lastBoundaryAt all unchanged.
-- PWA cache: daylog-cycle-task-achievement-state-v176; v175 in legacy cache list.
+- Application version: v178.
+- Data version: v6 unchanged; JSON backup format unchanged.
+- Existing session and segment fields are used; no new persistent properties.
+- Running session has priority; otherwise the latest completed session is editable.
+- A paused session cannot be quick-corrected until resumed or ended.
+- Selected end time cannot precede the segment start, be in the future, or overlap another session segment.
+- Write failures roll back in-memory changes for correction, undo, and auto-stop confirmation.
+- Undo remains available even when the corrected session is no longer the latest by end timestamp.
+- PWA cache: daylog-session-end-correction-stability-v178; old v177 cache ID is in the explicit legacy list.
