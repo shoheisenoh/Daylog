@@ -1,10 +1,14 @@
-const CACHE_NAME = 'daylog-session-end-correction-stability-v178';
+const CACHE_NAME = 'daylog-final-stable-maintenance-editor-v182';
 const CACHE_PREFIX = 'daylog-complete-';
 // Older DAYLOG builds used different names. Delete only these known cache IDs;
 // Cache Storage is origin-wide, so a broad 'daylog-' prefix could affect another app.
 const LEGACY_DAYLOG_CACHES = new Set([
+  'daylog-many-record-maintenance-browser-v181',
+  'daylog-hidden-data-editor-v180',
   'daylog-daily-task-pending-visibility-v175',
   'daylog-cycle-task-achievement-state-v176',
+  'daylog-custom-datetime-picker-v179',
+  'daylog-session-end-correction-stability-v178',
   'daylog-session-end-quick-correction-v177',
   'daylog-analysis-stack-settings-label-order-v174',
   'daylog-global-pattern-display-all-views-v173',

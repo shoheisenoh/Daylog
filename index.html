@@ -1,8 +1,8 @@
-<!-- DAYLOG v178: stabilized quick correction of the latest session end time is integrated into the auto-stop disclosure. -->
+<!-- DAYLOG v182: final stable release; hidden maintenance editor and high-volume browser. -->
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta name="application-version" content="178">
+  <meta name="application-version" content="182">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f1eb">
@@ -698,7 +698,7 @@
   .auto-stop-fields { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; width: 100%; min-width: 0; }
   .auto-stop-field, .auto-stop-source { display: grid; gap: 6px; min-width: 0; width: 100%; color: var(--muted); font-size: 10px; font-weight: 650; }
   .auto-stop-field { grid-column: 1 / -1; }
-  .auto-stop-field input, .label-auto-stop input { display: block; width: 100%; max-width: none; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font-size: 13px; }
+  .auto-stop-field input:not(.daylog-datetime-native), .label-auto-stop input:not(.daylog-datetime-native) { display: block; width: 100%; max-width: none; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font-size: 13px; }
   .auto-stop-field .select-control, .auto-stop-source .select-control { width: 100%; min-width: 0; }
   .select-control { position: relative; z-index: 1; width: 100%; min-width: 0; }
   .select-control.open { z-index: 70; }
@@ -735,8 +735,9 @@
   .auto-stop-quick-btn:disabled { opacity: .35; cursor: not-allowed; }
   .auto-stop-quick-preview { min-height: 17px; margin: 8px 0 10px; color: var(--accent-strong); font-size: 10px; font-weight: 700; line-height: 1.5; }
   .auto-stop-review-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; }
-  .auto-stop-review-row label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 650; }
-  .auto-stop-review-row input { width: 100%; min-width: 0; height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font-size: 11px; }
+  .daylog-datetime-note { color: var(--muted); font-size: 9px; font-weight: 500; line-height: 1.5; }
+  .daylog-datetime-review-field { display: grid; gap: 6px; min-width: 0; color: var(--muted); font-size: 10px; font-weight: 650; }
+  .auto-stop-review-row .daylog-datetime-control { min-width: 0; }
   .auto-stop-review-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .auto-stop-review-actions [hidden] { display: none !important; }
   .auto-stop-undo { color: var(--accent-strong); }
@@ -1073,6 +1074,30 @@
   [data-theme="dark"] .analysis-weekday-chip[aria-pressed="true"]:active {
     background: color-mix(in srgb, var(--accent) 26%, var(--surface-2));
   }
+
+  /* v179: shared app-rendered date + time control. Native date/time widgets remain data-only. */
+  .daylog-datetime-control { position: relative; display: grid; gap: 8px; width: 100%; min-width: 0; }
+  .daylog-datetime-native { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+  .daylog-datetime-date-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px; align-items: center; min-width: 0; }
+  .daylog-datetime-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 9px; width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font: inherit; font-size: 12px; font-weight: 680; text-align: left; }
+  .daylog-datetime-date-trigger:focus-visible, .daylog-datetime-control button:focus-visible, .daylog-datetime-control select:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .daylog-datetime-date-trigger:disabled, .daylog-datetime-control select:disabled, .daylog-datetime-clear:disabled { opacity: .48; cursor: not-allowed; }
+  .daylog-datetime-date-trigger span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .daylog-datetime-date-icon { display: grid; place-items: center; flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent-strong); }
+  .daylog-datetime-date-icon svg { width: 17px; height: 17px; }
+  .daylog-datetime-clear { min-height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--muted); font: inherit; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .daylog-datetime-clock { display: grid; width: 100%; min-width: 0; }
+  .daylog-datetime-clock .routine-time-picker { width: 100%; padding: 7px; background: var(--bg); }
+  .daylog-datetime-clock .routine-time-picker-trigger { min-height: 42px; }
+  .daylog-datetime-clock .routine-time-picker-panel { padding: 8px 7px 7px; }
+  .daylog-datetime-clock .routine-time-wheel-scroll { overflow-x: hidden; overflow-y: auto; touch-action: pan-y; scroll-snap-type: none; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .daylog-datetime-clock .routine-time-wheel-scroll::-webkit-scrollbar { display: none; }
+  .daylog-datetime-calendar { position: fixed; left: 12px; top: 12px; z-index: 10050; width: min(340px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; margin: 0; }
+  .daylog-datetime-calendar[hidden] { display: none !important; }
+  .daylog-datetime-calendar .analysis-calendar-footer { gap: 7px; }
+  .daylog-datetime-calendar .analysis-calendar-hint { flex: 1; }
+  @media (max-width: 360px) { .daylog-datetime-clock { max-width: 100%; } .daylog-datetime-date-trigger { font-size: 11px; } }
+
   .analysis-period-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; margin-bottom: 10px; }
   /* Custom period: fully app-rendered calendar controls (no native input[type=date]). */
   .analysis-period-row,
@@ -1470,6 +1495,109 @@
     .palette-swatch { box-shadow: 0 0 0 1px var(--ink); }
     .analysis-legend-item, .breakdown-name, .record-name { font-weight: 650; }
   }
+
+
+  /* v180: hidden indexed maintenance entry + isolated local data editor. */
+  .app-shell[hidden] { display:none !important; }
+  .maintenance-entry-button {
+    position:fixed; z-index:1180; top:calc(env(safe-area-inset-top) + 10px); right:14px;
+    min-height:38px; padding:0 14px; border:1px solid color-mix(in srgb,var(--accent-strong) 42%,var(--line));
+    border-radius:999px; background:var(--surface); color:var(--accent-strong); box-shadow:var(--shadow);
+    font:inherit; font-size:11px; font-weight:800; letter-spacing:.02em;
+  }
+  .maintenance-entry-button[hidden] { display:none !important; }
+  .maintenance-search-overlay { position:fixed; inset:0; z-index:1190; display:grid; place-items:center; padding:18px; background:rgba(30,27,24,.42); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+  .maintenance-search-overlay[hidden] { display:none !important; }
+  .maintenance-search-panel { width:min(360px,100%); padding:16px; border:1px solid var(--line); border-radius:15px; background:var(--surface); color:var(--ink); box-shadow:var(--shadow); }
+  .maintenance-search-panel h2 { margin:0 0 5px; font-size:15px; }
+  .maintenance-search-panel p { margin:0 0 12px; color:var(--muted); font-size:10px; line-height:1.6; }
+  .maintenance-search-form { display:grid; gap:8px; }
+  .maintenance-search-form input { box-sizing:border-box; width:100%; min-height:42px; padding:0 11px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); font:inherit; font-size:12px; }
+  .maintenance-search-form button, .maintenance-search-close { min-height:39px; padding:0 12px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); font:inherit; font-size:10px; font-weight:750; }
+  .maintenance-search-form button { border-color:var(--accent-strong); background:var(--accent-strong); color:#fff; }
+  .maintenance-search-close { width:100%; margin-top:8px; }
+  .maintenance-screen {
+    position:fixed; inset:0; z-index:1200; overflow-y:auto; overscroll-behavior:contain;
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+    background:var(--bg); color:var(--ink);
+  }
+  .maintenance-screen[hidden] { display:none !important; }
+  .maintenance-shell { width:min(1120px,100%); margin:0 auto; }
+  .maintenance-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0 14px; border-bottom:1px solid var(--line); }
+  .maintenance-heading { display:grid; gap:3px; min-width:0; }
+  .maintenance-kicker { color:var(--accent-strong); font-size:9px; font-weight:850; letter-spacing:.14em; }
+  .maintenance-title { margin:0; color:var(--ink); font-size:20px; line-height:1.2; }
+  .maintenance-close { min-height:39px; flex:0 0 auto; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font:inherit; font-size:11px; font-weight:700; }
+  .maintenance-notice { margin:13px 0; padding:11px 12px; border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line)); border-radius:12px; background:var(--accent-soft); color:var(--ink); font-size:10px; line-height:1.6; }
+  .maintenance-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
+  .maintenance-stat { min-width:0; padding:11px; border:1px solid var(--line); border-radius:11px; background:var(--surface); }
+  .maintenance-stat span { display:block; color:var(--muted); font-size:9px; font-weight:700; }
+  .maintenance-stat strong { display:block; margin-top:4px; color:var(--ink); font-size:18px; font-variant-numeric:tabular-nums; }
+  .maintenance-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); align-items:start; gap:12px; }
+  .maintenance-panel { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+  .maintenance-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px; border-bottom:1px solid var(--line); }
+  .maintenance-panel-head strong { color:var(--ink); font-size:12px; }
+  .maintenance-panel-head small { color:var(--muted); font-size:9px; }
+  .maintenance-list-tools { padding:10px; border-bottom:1px solid var(--line); }
+  .maintenance-filter { box-sizing:border-box; width:100%; min-height:42px; padding:0 11px; border:1px solid var(--line); border-radius:9px; outline:none; background:var(--bg); color:var(--ink); font:inherit; font-size:12px; }
+  .maintenance-filter:focus-visible, .maintenance-field input:focus-visible, .maintenance-field select:focus-visible { outline:2px solid var(--accent-strong); outline-offset:2px; }
+  .maintenance-record-list { display:grid; gap:0; max-height:min(66vh,720px); overflow:auto; overscroll-behavior:contain; }
+  .maintenance-record-item { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:9px; width:100%; min-width:0; padding:11px 12px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--ink); text-align:left; font:inherit; }
+  .maintenance-record-item:last-child { border-bottom:0; }
+  .maintenance-record-item[aria-pressed="true"] { background:var(--accent-soft); box-shadow:inset 3px 0 var(--accent-strong); }
+  .maintenance-record-main { display:grid; gap:4px; min-width:0; }
+  .maintenance-record-name { overflow:hidden; color:var(--ink); font-size:11px; font-weight:780; text-overflow:ellipsis; white-space:nowrap; }
+  .maintenance-record-meta { color:var(--muted); font-size:9px; line-height:1.45; overflow-wrap:anywhere; }
+  .maintenance-record-duration { color:var(--accent-strong); font-size:10px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .maintenance-list-empty { padding:22px 12px; color:var(--muted); font-size:11px; text-align:center; }
+  .maintenance-list-more { display:block; width:calc(100% - 20px); min-height:38px; margin:10px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); font:inherit; font-size:10px; font-weight:700; }
+  .maintenance-edit-body { padding:12px; }
+  .maintenance-edit-empty { padding:30px 14px; color:var(--muted); font-size:11px; line-height:1.7; text-align:center; }
+  .maintenance-selected-summary { margin:0 0 12px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--muted); font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
+  .maintenance-fields { display:grid; gap:12px; }
+  .maintenance-field { display:grid; gap:6px; min-width:0; color:var(--muted); font-size:10px; font-weight:750; }
+  .maintenance-field input:not(.daylog-datetime-native), .maintenance-field select { box-sizing:border-box; width:100%; min-width:0; min-height:42px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); font:inherit; font-size:12px; }
+  .maintenance-edit-note { margin:11px 0 0; color:var(--muted); font-size:9px; line-height:1.65; }
+  .maintenance-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+  .maintenance-action { min-height:39px; padding:0 12px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); font:inherit; font-size:10px; font-weight:750; }
+  .maintenance-action.primary { border-color:var(--accent-strong); background:var(--accent-strong); color:#fff; }
+  .maintenance-action:disabled { opacity:.45; cursor:not-allowed; }
+  .maintenance-undo { margin-top:10px; padding:9px 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface-2); color:var(--ink); font-size:10px; }
+  .maintenance-undo[hidden] { display:none !important; }
+  .maintenance-screen .daylog-datetime-control { width:100%; }
+  .maintenance-screen .daylog-datetime-control .daylog-datetime-date-trigger { min-height:42px; }
+  .maintenance-screen .daylog-datetime-clock { max-width:100%; }
+  .maintenance-screen .routine-time-picker { background:var(--bg); }
+
+  /* v182: stable high-volume maintenance browsing — indexed filters and bounded page rendering. */
+  .maintenance-list-tools { display:grid; gap:9px; }
+  .maintenance-filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .maintenance-filter-field { display:grid; gap:5px; min-width:0; color:var(--muted); font-size:9px; font-weight:750; }
+  .maintenance-filter-field select, .maintenance-filter-field input { box-sizing:border-box; width:100%; min-width:0; min-height:38px; padding:0 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; font-size:10px; }
+  .maintenance-date-range { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:7px; }
+  .maintenance-date-range[hidden] { display:none !important; }
+  .maintenance-list-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; color:var(--muted); font-size:9px; }
+  .maintenance-filter-clear { min-height:29px; padding:0 8px; border:1px solid var(--line); border-radius:7px; background:var(--surface-2); color:var(--ink); font:inherit; font-size:9px; font-weight:750; white-space:nowrap; }
+  .maintenance-pager { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; padding:9px 10px; border-top:1px solid var(--line); background:var(--surface); }
+  .maintenance-pager > label { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:9px; font-weight:750; white-space:nowrap; }
+  .maintenance-pager select { min-height:32px; max-width:82px; padding:0 7px; font-size:10px; }
+  .maintenance-page-status { min-width:0; color:var(--muted); font-size:9px; text-align:center; font-variant-numeric:tabular-nums; }
+  .maintenance-page-actions { display:flex; gap:5px; }
+  .maintenance-page-btn { min-height:32px; padding:0 9px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--ink); font:inherit; font-size:9px; font-weight:750; }
+  .maintenance-page-btn:disabled { opacity:.35; cursor:not-allowed; }
+  .maintenance-record-list { contain:content; }
+  @media (max-width:480px) {
+    .maintenance-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .maintenance-filter-grid .maintenance-filter-field:last-child { grid-column:1/-1; }
+    .maintenance-pager { grid-template-columns:1fr auto; }
+    .maintenance-page-status { grid-column:1/-1; grid-row:1; text-align:left; }
+    .maintenance-pager > label { grid-column:1; grid-row:2; }
+    .maintenance-page-actions { grid-column:2; grid-row:2; }
+  }
+
+  @media (max-width:760px) { .maintenance-layout { grid-template-columns:minmax(0,1fr); } .maintenance-record-list { max-height:42vh; } }
+  @media (max-width:390px) { .maintenance-screen { padding-left:10px; padding-right:10px; } .maintenance-header { align-items:flex-start; } .maintenance-title { font-size:18px; } .maintenance-close { padding-inline:9px; font-size:10px; } .maintenance-summary { gap:6px; } .maintenance-stat { padding:9px 7px; } .maintenance-stat strong { font-size:16px; } }
+
 </style>
 </head>
 <body>
@@ -1608,9 +1736,11 @@
           <label class="auto-stop-field" id="autoStopDurationWrap">経過時間（分）
             <input id="autoStopDuration" type="number" min="1" max="10080" step="1" inputmode="numeric" value="60">
           </label>
-          <label class="auto-stop-field" id="autoStopTimeWrap">終了時刻
+          <div class="auto-stop-field" id="autoStopTimeWrap"><span>終了日時</span>
             <input id="autoStopTime" type="time" value="18:00">
-          </label>
+            <input id="autoStopDate" type="hidden" value="">
+            <small class="daylog-datetime-note">日付を指定するとその日時に終了します。日付を指定しない場合は、毎日この時刻に終了します。</small>
+          </div>
         </div>
         <p class="auto-stop-active-note" id="autoStopActiveNote">計測を始める前に、この回の自動終了方法を設定できます。</p>
         <section class="auto-stop-review" id="autoStopReview" aria-live="polite" hidden>
@@ -1625,9 +1755,9 @@
           </div>
           <p class="auto-stop-quick-preview" id="autoStopQuickPreview" role="status">終了時刻を選択してください。</p>
           <div class="auto-stop-review-row">
-            <label for="autoStopReviewTime"><span id="autoStopReviewTimeLabel">修正後の終了時刻</span>
+            <div class="daylog-datetime-review-field"><span id="autoStopReviewTimeLabel">修正後の終了日時</span>
               <input id="autoStopReviewTime" type="datetime-local" step="60">
-            </label>
+            </div>
             <button class="small-action primary" id="saveAutoStopReview" type="button">この時刻に修正</button>
           </div>
           <div class="auto-stop-review-actions">
@@ -1989,6 +2119,85 @@
     </section>
     <footer class="footer">DAYLOG</footer>
   </main>
+
+  <div id="maintenanceSearchIndex" hidden="until-found" aria-hidden="true">DAYLOG-VAULT-EDIT-7F3A9C21</div>
+  <div class="maintenance-search-overlay" id="maintenanceSearchOverlay" hidden aria-hidden="true">
+    <section class="maintenance-search-panel" role="dialog" aria-modal="true" aria-labelledby="maintenanceSearchTitle">
+      <h2 id="maintenanceSearchTitle">検索インデックス</h2><p>保守用インデックスコードを入力してください。一致した場合だけ編集ボタンが表示されます。</p>
+      <form class="maintenance-search-form" id="maintenanceCodeSearchForm" autocomplete="off"><input id="maintenanceCodeQuery" type="search" autocapitalize="characters" spellcheck="false" placeholder="コードを入力" aria-label="保守用インデックスコード"><button type="submit">検索</button></form>
+      <button class="maintenance-search-close" id="maintenanceSearchClose" type="button">閉じる</button>
+    </section>
+  </div>
+  <button class="maintenance-entry-button" id="maintenanceEntryBtn" type="button" hidden>データ編集</button>
+  <main class="maintenance-screen" id="maintenanceScreen" hidden aria-label="データ編集画面">
+    <div class="maintenance-shell">
+      <header class="maintenance-header">
+        <div class="maintenance-heading"><span class="maintenance-kicker">LOCAL DATA / MAINTENANCE</span><h1 class="maintenance-title">データ編集</h1></div>
+        <button class="maintenance-close" id="maintenanceCloseBtn" type="button">通常画面へ戻る</button>
+      </header>
+      <p class="maintenance-notice">端末内に保存されている完了済みセッションを編集します。ここでの変更は、保存後に通常画面・集計・分析へ反映されます。開始中・一時停止中の記録は安全のため対象外です。</p>
+      <section class="maintenance-summary" aria-label="保存データの概要">
+        <div class="maintenance-stat"><span>完了済みセッション</span><strong id="maintenanceTotalCount">0</strong></div>
+        <div class="maintenance-stat"><span>登録ラベル</span><strong id="maintenanceLabelCount">0</strong></div>
+        <div class="maintenance-stat"><span>編集対象</span><strong id="maintenanceEditableCount">0</strong></div>
+      </section>
+      <div class="maintenance-layout">
+        <section class="maintenance-panel" aria-labelledby="maintenanceListTitle">
+          <div class="maintenance-panel-head"><strong id="maintenanceListTitle">セッション一覧</strong><small id="maintenanceListCount">0件</small></div>
+          <div class="maintenance-list-tools">
+            <input class="maintenance-filter" id="maintenanceFilter" type="search" autocomplete="off" placeholder="ラベル・日付・時刻・記録IDで検索" aria-label="セッションを検索">
+            <div class="maintenance-filter-grid">
+              <label class="maintenance-filter-field">ラベル<select class="setting-select" id="maintenanceLabelFilter"><option value="">すべてのラベル</option></select></label>
+              <label class="maintenance-filter-field">期間<select class="setting-select" id="maintenancePeriodFilter"><option value="all">全期間</option><option value="30">直近30日</option><option value="90">直近90日</option><option value="year">今年</option><option value="custom">日付を指定</option></select></label>
+              <label class="maintenance-filter-field">並び順<select class="setting-select" id="maintenanceSort"><option value="newest">新しい順</option><option value="oldest">古い順</option><option value="longest">記録時間が長い順</option><option value="shortest">記録時間が短い順</option></select></label>
+            </div>
+            <div class="maintenance-date-range" id="maintenanceDateRange" hidden>
+              <label class="maintenance-filter-field">開始日<input id="maintenanceDateFrom" type="date"></label>
+              <label class="maintenance-filter-field">終了日<input id="maintenanceDateTo" type="date"></label>
+              <button class="maintenance-filter-clear" id="maintenanceDateClear" type="button">日付解除</button>
+            </div>
+            <div class="maintenance-list-meta"><span id="maintenanceFilteredSummary">全件を表示</span><button class="maintenance-filter-clear" id="maintenanceResetFilters" type="button">条件をリセット</button></div>
+          </div>
+          <div class="maintenance-record-list" id="maintenanceRecordList"><div class="maintenance-list-empty">記録を読み込んでいます。</div></div>
+          <div class="maintenance-pager" id="maintenancePager">
+            <label>表示件数<select class="setting-select" id="maintenancePageSize"><option value="25">25件</option><option value="50" selected>50件</option><option value="100">100件</option><option value="200">200件</option></select></label>
+            <span class="maintenance-page-status" id="maintenancePageStatus">1 / 1ページ</span>
+            <div class="maintenance-page-actions"><button class="maintenance-page-btn" id="maintenancePrevPage" type="button" disabled>前へ</button><button class="maintenance-page-btn" id="maintenanceNextPage" type="button" disabled>次へ</button></div>
+          </div>
+        </section>
+        <section class="maintenance-panel" aria-labelledby="maintenanceEditTitle">
+          <div class="maintenance-panel-head"><strong id="maintenanceEditTitle">選択した記録</strong><small id="maintenanceEditStatus">未選択</small></div>
+          <div class="maintenance-edit-body">
+            <div class="maintenance-edit-empty" id="maintenanceEditEmpty">左の一覧からセッションを選択してください。<br>開始・終了日時やラベルを編集できます。</div>
+            <form id="maintenanceEditForm" hidden autocomplete="off">
+              <p class="maintenance-selected-summary" id="maintenanceSelectedSummary"></p>
+              <div class="maintenance-fields">
+                <label class="maintenance-field" for="maintenanceLabelSelect">ラベル
+                  <select class="setting-select" id="maintenanceLabelSelect"></select>
+                </label>
+                <label class="maintenance-field" for="maintenanceSubLabelSelect">サブラベル
+                  <select class="setting-select" id="maintenanceSubLabelSelect"></select>
+                </label>
+                <label class="maintenance-field" for="maintenanceStartAt">開始日時
+                  <input id="maintenanceStartAt" type="datetime-local" step="60">
+                </label>
+                <label class="maintenance-field" for="maintenanceEndAt">終了日時
+                  <input id="maintenanceEndAt" type="datetime-local" step="60">
+                </label>
+              </div>
+              <p class="maintenance-edit-note" id="maintenanceSegmentNote">複数区間の記録では、最初の開始時刻と最後の終了時刻を編集します。途中の休止区間は維持されます。日時の重複や前後関係に問題がある変更は保存できません。</p>
+              <div class="maintenance-actions">
+                <button class="maintenance-action primary" id="maintenanceSaveBtn" type="submit">変更を保存</button>
+                <button class="maintenance-action" id="maintenanceCancelEditBtn" type="button">編集を取り消す</button>
+              </div>
+              <div class="maintenance-undo" id="maintenanceUndoBox" hidden><span id="maintenanceUndoText">直前の変更を取り消せます。</span> <button class="maintenance-action" id="maintenanceUndoBtn" type="button">元に戻す</button></div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
   <div class="confirm-overlay" id="appConfirmDialog" hidden aria-hidden="true">
     <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogMessage" tabindex="-1">
       <div class="confirm-dialog-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></div>
@@ -2390,12 +2599,21 @@
     });
   }
   const clone = (v) => JSON.parse(JSON.stringify(v));
+  function isValidDateKeyForPicker(value) {
+    if (value == null || value === '') return true;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+    if (!match) return false;
+    const year=Number(match[1]), month=Number(match[2]), day=Number(match[3]);
+    const date=new Date(year,month-1,day);
+    return date.getFullYear()===year && date.getMonth()===month-1 && date.getDate()===day;
+  }
   const normalizeAutoStop = (value) => {
     const mode = ['duration','time'].includes(value?.mode) ? value.mode : 'off';
     const rawDuration = Number(value?.durationMinutes);
     const durationMinutes = Math.min(10080, Math.max(1, Math.round(Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 60)));
     const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value?.time || '')) ? String(value.time) : '18:00';
-    return { mode, durationMinutes, time };
+    const date = isValidDateKeyForPicker(value?.date) ? String(value?.date || '') : '';
+    return { mode, durationMinutes, time, date };
   };
   const normalizeSubLabels = (items, strict = false) => {
     if (!Array.isArray(items)) {
@@ -3012,11 +3230,11 @@
       const subIds=new Set();
       for(const sub of label.subLabels) if(!isPlainObject(sub)||typeof sub.id!=='string'||!sub.id||subIds.has(sub.id)||typeof sub.name!=='string'||!sub.name||sub.name.length>24) return false; else subIds.add(sub.id);
       const auto=label.autoStopDefault;
-      if(!['off','duration','time'].includes(auto.mode)||!Number.isInteger(auto.durationMinutes)||auto.durationMinutes<1||auto.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(auto.time||''))) return false;
+      if(!['off','duration','time'].includes(auto.mode)||!Number.isInteger(auto.durationMinutes)||auto.durationMinutes<1||auto.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(auto.time||''))||!isValidDateKeyForPicker(auto.date??'')) return false;
     }
     const settings=value.settings;
     if(!['light','dark','system'].includes(settings.theme)||typeof settings.selectedLabelId!=='string'||typeof settings.selectedSubLabelId!=='string'||!['default','custom'].includes(settings.autoStopScope)||!isPlainObject(settings.autoStopOverride)||typeof settings.ambientEnabled!=='boolean'||!['subtle','balanced','rich'].includes(settings.ambientStrength)||typeof settings.ambientFollowLabel!=='boolean'||typeof settings.patternlessDisplay!=='boolean') return false;
-    if(!['off','duration','time'].includes(settings.autoStopOverride.mode)||!Number.isInteger(settings.autoStopOverride.durationMinutes)||settings.autoStopOverride.durationMinutes<1||settings.autoStopOverride.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings.autoStopOverride.time||''))) return false;
+    if(!['off','duration','time'].includes(settings.autoStopOverride.mode)||!Number.isInteger(settings.autoStopOverride.durationMinutes)||settings.autoStopOverride.durationMinutes<1||settings.autoStopOverride.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings.autoStopOverride.time||''))||!isValidDateKeyForPicker(settings.autoStopOverride.date??'')) return false;
     if(!labelIds.has(settings.selectedLabelId)) return false;
     const selectedLabel=value.labels.find(label=>label.id===settings.selectedLabelId);
     if(settings.selectedSubLabelId && !selectedLabel?.subLabels.some(sub=>sub.id===settings.selectedSubLabelId)) return false;
@@ -3048,7 +3266,7 @@
     }
     const sessionIds=new Set();let activeCount=0;
     for(const session of value.sessions) {
-      if(!isPlainObject(session)||typeof session.id!=='string'||!session.id||sessionIds.has(session.id)||!Number.isFinite(session.createdAt)||session.createdAt<=0||!['running','paused','done'].includes(session.status)||!Array.isArray(session.segments)||session.segments.length>MAX_SEGMENTS_PER_SESSION||!isPlainObject(session.autoStop)||!['off','duration','time'].includes(session.autoStop.mode)||!Number.isFinite(session.autoStop.durationMinutes)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(session.autoStop.time||''))||!(session.autoStopAt===null||Number.isFinite(session.autoStopAt)&&session.autoStopAt>0)||!(session.autoStopRemainingMs===null||Number.isFinite(session.autoStopRemainingMs)&&session.autoStopRemainingMs>=0)) return false;
+      if(!isPlainObject(session)||typeof session.id!=='string'||!session.id||sessionIds.has(session.id)||!Number.isFinite(session.createdAt)||session.createdAt<=0||!['running','paused','done'].includes(session.status)||!Array.isArray(session.segments)||session.segments.length>MAX_SEGMENTS_PER_SESSION||!isPlainObject(session.autoStop)||!['off','duration','time'].includes(session.autoStop.mode)||!Number.isFinite(session.autoStop.durationMinutes)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(session.autoStop.time||''))||!isValidDateKeyForPicker(session.autoStop.date??'')||!(session.autoStopAt===null||Number.isFinite(session.autoStopAt)&&session.autoStopAt>0)||!(session.autoStopRemainingMs===null||Number.isFinite(session.autoStopRemainingMs)&&session.autoStopRemainingMs>=0)) return false;
       sessionIds.add(session.id);
       if(session.status!=='done') activeCount++;
       if(typeof session.labelId!=='string'||typeof session.labelName!=='string'||typeof session.subLabelId!=='string'||typeof session.subLabelName!=='string'||safeColor(session.labelColor)!==session.labelColor||!LABEL_COLOR_SET.has(session.labelColor)||(labelColorsById.has(session.labelId)&&labelColorsById.get(session.labelId)!==session.labelColor)||!Number.isInteger(session.labelMarkerIndex)||session.labelMarkerIndex<0||session.labelMarkerIndex>=LABEL_MARKER_SHAPES.length||(labelMarkersById.has(session.labelId)&&labelMarkersById.get(session.labelId)!==session.labelMarkerIndex)) return false;
@@ -3224,9 +3442,16 @@
   const labelPath = (labelName, subLabelName) => subLabelName ? `${labelName} › ${subLabelName}` : labelName;
   const getLabelAutoStop = (id = selectedLabelId) => normalizeAutoStop(findLabel(id)?.autoStopDefault);
   const getEffectiveAutoStop = () => autoStopScope === 'custom' ? normalizeAutoStop(autoStopOverride) : getLabelAutoStop();
-  function nextLocalTimeStamp(now, time) {
+  function nextLocalTimeStamp(now, time, dateKey = '') {
     const [hours, minutes] = time.split(':').map(Number);
-    const target = new Date(now);
+    let target;
+    if (dateKey && isValidDateKeyForPicker(dateKey)) {
+      const [year,month,day] = dateKey.split('-').map(Number);
+      target = new Date(year,month-1,day,hours,minutes,0,0);
+      // A dated auto-stop is a one-off deadline; an expired date never causes an immediate surprise stop.
+      return target.getTime() > now ? target.getTime() : null;
+    }
+    target = new Date(now);
     target.setHours(hours, minutes, 0, 0);
     if (target.getTime() <= now) target.setDate(target.getDate() + 1);
     return target.getTime();
@@ -3235,7 +3460,8 @@
     if (!config || config.mode === 'off') return '自動終了なし';
     if (config.mode === 'duration') return `${config.durationMinutes}分後`;
     const target = targetAt ? new Date(targetAt) : null;
-    return target ? `${fmtDateLong(todayKey(target))} ${fmtTime(targetAt)}` : `${config.time}（次の指定時刻）`;
+    if (target) return `${fmtDateLong(todayKey(target))} ${fmtTime(targetAt)}`;
+    return config.date ? `${fmtDateLong(config.date)} ${config.time}` : `${config.time}（毎日）`;
   }
   function getAutoStopReviewSession() {
     return data.sessions.filter(session => session.status === 'done' && session.autoStopReview === true)
@@ -3692,6 +3918,238 @@
     }
   }
 
+  const daylogDateTimePickers = new WeakMap();
+  const daylogWheelSettleTimers = new WeakMap();
+  let activeDaylogCalendar = null;
+  let daylogDateTimePickerSequence = 0;
+  const DAYLOG_PICKER_WEEKDAYS = ['月','火','水','木','金','土','日'];
+  function getDateKeyAfterYears(key, years) {
+    const [y,m,d]=String(key).split('-').map(Number);
+    const date=new Date(y+years,m-1,d);
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  }
+  function formatPickerDate(key) {
+    const [y,m,d]=key.split('-').map(Number);
+    return `${y}年${m}月${d}日`;
+  }
+  function mountDateTimePicker(input, options = {}) {
+    if (!input || daylogDateTimePickers.has(input)) return daylogDateTimePickers.get(input);
+    const optionalDate=options.optionalDate===true;
+    let dateInput=options.dateInput || null;
+    if (optionalDate && !dateInput) {
+      dateInput=document.createElement('input'); dateInput.type='hidden'; dateInput.value='';
+    }
+    const wrapper=document.createElement('div'); wrapper.className='daylog-datetime-control';
+    wrapper.dataset.daylogDateTimeControl='true';
+    input.classList.add('daylog-datetime-native'); input.setAttribute('aria-hidden','true'); input.tabIndex=-1;
+    input.before(wrapper); wrapper.appendChild(input);
+    if (dateInput) { dateInput.type='hidden'; dateInput.classList.add('daylog-datetime-native'); wrapper.appendChild(dateInput); }
+
+    const dateRow=document.createElement('div'); dateRow.className='daylog-datetime-date-row';
+    const dateButton=document.createElement('button'); dateButton.type='button'; dateButton.className='daylog-datetime-date-trigger';
+    dateButton.setAttribute('aria-haspopup','dialog'); dateButton.setAttribute('aria-expanded','false');
+    const dateText=document.createElement('span');
+    const icon=document.createElement('span'); icon.className='daylog-datetime-date-icon'; icon.setAttribute('aria-hidden','true');
+    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/></svg>';
+    dateButton.append(dateText,icon);
+    const clearDate=document.createElement('button'); clearDate.type='button'; clearDate.className='daylog-datetime-clear'; clearDate.textContent='毎日'; clearDate.hidden=!optionalDate;
+    dateRow.append(dateButton,clearDate); wrapper.appendChild(dateRow);
+
+    const clock=document.createElement('div'); clock.className='daylog-datetime-clock';
+    const timePicker=document.createElement('div'); timePicker.className='routine-time-picker daylog-time-picker';
+    const clockToggle=document.createElement('button'); clockToggle.type='button'; clockToggle.className='routine-time-picker-trigger'; clockToggle.setAttribute('aria-expanded','false');
+    const toggleCopy=document.createElement('span'); toggleCopy.className='routine-time-picker-trigger-copy';
+    const timeCaption=document.createElement('span'); timeCaption.className='routine-time-picker-caption'; timeCaption.textContent='終了時刻';
+    const timeValue=document.createElement('span'); timeValue.className='routine-time-picker-value'; timeValue.textContent='18:00';
+    toggleCopy.append(timeCaption,timeValue);
+    const toggleHint=document.createElement('span'); toggleHint.className='routine-time-picker-hint'; toggleHint.textContent='タップして変更';
+    const toggleChevron=document.createElementNS('http://www.w3.org/2000/svg','svg'); toggleChevron.setAttribute('viewBox','0 0 24 24'); toggleChevron.setAttribute('class','routine-time-picker-chevron'); toggleChevron.setAttribute('aria-hidden','true');
+    const chevronPath=document.createElementNS('http://www.w3.org/2000/svg','path'); chevronPath.setAttribute('d','m6 9 6 6 6-6'); chevronPath.setAttribute('stroke','currentColor'); chevronPath.setAttribute('stroke-width','2'); chevronPath.setAttribute('stroke-linecap','round'); chevronPath.setAttribute('fill','none'); toggleChevron.appendChild(chevronPath);
+    clockToggle.append(toggleCopy,toggleHint,toggleChevron);
+    const clockPanel=document.createElement('div'); clockPanel.className='routine-time-picker-panel'; clockPanel.hidden=true;
+    const wheelGroup=document.createElement('div'); wheelGroup.className='routine-time-wheel-group'; wheelGroup.setAttribute('aria-label','時刻を選択');
+    const makeWheel=(caption,ariaLabel,count)=>{
+      const unit=document.createElement('div'); unit.className='routine-time-wheel-unit';
+      const title=document.createElement('span'); title.className='routine-time-wheel-caption'; title.textContent=caption;
+      const windowEl=document.createElement('div'); windowEl.className='routine-time-wheel-window';
+      const wheel=document.createElement('div'); wheel.className='routine-time-wheel-scroll'; wheel.setAttribute('role','listbox'); wheel.setAttribute('tabindex','0'); wheel.setAttribute('aria-label',ariaLabel);
+      for(let i=0;i<count;i++){const option=document.createElement('div');option.className='routine-time-wheel-option';option.dataset.value=String(i).padStart(2,'0');option.dataset.index=String(i);option.setAttribute('role','option');option.setAttribute('aria-selected','false');option.textContent=option.dataset.value;wheel.appendChild(option);}
+      const selection=document.createElement('div');selection.className='routine-time-wheel-selection';selection.setAttribute('aria-hidden','true');
+      const fade=document.createElement('div');fade.className='routine-time-wheel-fade';fade.setAttribute('aria-hidden','true');
+      windowEl.append(wheel,selection,fade);unit.append(title,windowEl);return {unit,wheel};
+    };
+    const hourWheelParts=makeWheel('時','時を選択',24); const minuteWheelParts=makeWheel('分','分を選択',60);
+    const hourWheel=hourWheelParts.wheel, minuteWheel=minuteWheelParts.wheel;
+    const colon=document.createElement('span');colon.className='routine-time-wheel-colon';colon.textContent=':';colon.setAttribute('aria-hidden','true');
+    wheelGroup.append(hourWheelParts.unit,colon,minuteWheelParts.unit);clockPanel.appendChild(wheelGroup);
+    timePicker.append(clockToggle,clockPanel);clock.appendChild(timePicker);wrapper.appendChild(clock);
+
+    const calendar=document.createElement('div'); calendar.className='analysis-calendar-popover daylog-datetime-calendar';
+    calendar.setAttribute('role','dialog'); calendar.setAttribute('aria-label','日付を選択'); calendar.hidden=true; document.body.appendChild(calendar);
+    dateButton.setAttribute('aria-controls',`daylog-calendar-${++daylogDateTimePickerSequence}`);
+    calendar.id=dateButton.getAttribute('aria-controls');
+
+    const instance={input,dateInput,wrapper,dateButton,dateText,clearDate,calendar,year:0,month:0,optionalDate,options,clockToggle,clockPanel,timeValue,timePicker,hourWheel,minuteWheel};
+    const localDateTimeParts=()=>{
+      const value=String(input.value||'');
+      if(input.type==='datetime-local' && value.includes('T')) return {date:value.slice(0,10),time:value.slice(11,16)};
+      return {date:dateInput?.value||'',time:/^([01]\d|2[0-3]):[0-5]\d$/.test(value)?value:'18:00'};
+    };
+    const triggerEvents=()=>{
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    const allowedBounds=()=>{
+      let min=typeof options.minDate==='function'?options.minDate():options.minDate||'';
+      let max=typeof options.maxDate==='function'?options.maxDate():options.maxDate||'';
+      if(input.min) min=input.min.slice(0,10);
+      if(input.max) max=input.max.slice(0,10);
+      return {min,max};
+    };
+    const readDateForCalendar=()=>{
+      const parts=localDateTimeParts();
+      return parts.date || (typeof todayKey==='function'?todayKey():new Date().toLocaleDateString('sv-SE'));
+    };
+    const renderCalendar=()=>{
+      const selected=readDateForCalendar();
+      const {min,max}=allowedBounds();
+      calendar.replaceChildren();
+      const head=document.createElement('div');head.className='analysis-calendar-head';
+      const prev=document.createElement('button');prev.type='button';prev.className='analysis-calendar-nav';prev.textContent='‹';prev.setAttribute('aria-label','前の月');
+      const title=document.createElement('div');title.className='analysis-calendar-month';title.textContent=`${instance.year}年${instance.month+1}月`;
+      const next=document.createElement('button');next.type='button';next.className='analysis-calendar-nav';next.textContent='›';next.setAttribute('aria-label','次の月');
+      const first=new Date(instance.year,instance.month,1);
+      const viewKey=`${instance.year}-${String(instance.month+1).padStart(2,'0')}-01`;
+      prev.disabled=!!(min && viewKey<=min.slice(0,7)+'-01');
+      next.disabled=!!(max && viewKey>=max.slice(0,7)+'-01');
+      prev.dataset.dtAction='prev';next.dataset.dtAction='next';head.append(prev,title,next);calendar.appendChild(head);
+      const weekdays=document.createElement('div');weekdays.className='analysis-calendar-weekdays';
+      DAYLOG_PICKER_WEEKDAYS.forEach(name=>{const cell=document.createElement('div');cell.className='analysis-calendar-weekday';cell.textContent=name;weekdays.appendChild(cell);});calendar.appendChild(weekdays);
+      const days=document.createElement('div');days.className='analysis-calendar-days';
+      const gridStart=new Date(instance.year,instance.month,1-((first.getDay()+6)%7));
+      const today=typeof todayKey==='function'?todayKey():new Date().toLocaleDateString('sv-SE');
+      for(let index=0;index<42;index++){
+        const date=new Date(gridStart);date.setDate(gridStart.getDate()+index);
+        const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+        const button=document.createElement('button');button.type='button';button.className='analysis-calendar-day';button.textContent=String(date.getDate());button.dataset.dtDay=key;
+        button.setAttribute('aria-label',formatPickerDate(key));
+        if(date.getMonth()!==instance.month)button.classList.add('is-outside');
+        if(key===selected){button.classList.add('is-selected');button.setAttribute('aria-pressed','true');}
+        if(key===today)button.classList.add('is-today');
+        if((min&&key<min)||(max&&key>max))button.disabled=true;
+        days.appendChild(button);
+      }
+      calendar.appendChild(days);
+      const footer=document.createElement('div');footer.className='analysis-calendar-footer';
+      const hint=document.createElement('span');hint.className='analysis-calendar-hint';hint.textContent=optionalDate?'日付を選ぶと、その日だけの自動終了になります。':'日付と時刻を選択してください。';
+      const todayButton=document.createElement('button');todayButton.type='button';todayButton.className='analysis-calendar-today';todayButton.dataset.dtToday='true';todayButton.textContent='今日';
+      const todayDate=new Date();const todayMonth=new Date(todayDate.getFullYear(),todayDate.getMonth(),1);
+      todayButton.disabled=!!((min&&today<min)||(max&&today>max));
+      footer.append(hint,todayButton);calendar.appendChild(footer);
+    };
+    const positionCalendar=()=>{
+      if(calendar.hidden)return;
+      const rect=dateButton.getBoundingClientRect();
+      if(rect.bottom<0||rect.top>window.innerHeight){instance.close();return;}
+      const width=Math.min(340,Math.max(220,window.innerWidth-24));
+      calendar.style.width=`${width}px`;
+      calendar.style.maxHeight=`${Math.max(180,window.innerHeight-24)}px`;
+      const height=Math.min(calendar.scrollHeight||360,window.innerHeight-24);
+      const below=window.innerHeight-rect.bottom-8;
+      const above=rect.top-8;
+      let top=rect.bottom+7;
+      if(below<height&&above>below)top=Math.max(12,rect.top-height-7);
+      else top=Math.min(top,window.innerHeight-height-12);
+      const left=Math.min(Math.max(12,rect.left),window.innerWidth-width-12);
+      calendar.style.left=`${left}px`;calendar.style.top=`${top}px`;
+    };
+    const wheelValue=(wheel)=>String(Math.max(0,Math.min(wheel.children.length-1,Number(wheel.dataset.selectedIndex??Math.round(wheel.scrollTop/36))))).padStart(2,'0');
+    const setWheel=(wheel,value)=>{
+      const index=Math.max(0,Math.min(wheel.children.length-1,Number(value)||0));
+      const pendingSettle=daylogWheelSettleTimers.get(wheel);
+      if(pendingSettle)clearTimeout(pendingSettle);
+      daylogWheelSettleTimers.delete(wheel);
+      wheel.dataset.selectedIndex=String(index);
+      // Apply programmatic selection synchronously. Smooth scrolling here can
+      // race with the other wheel while a date/time pair is being committed.
+      wheel.scrollTop=index*36;
+      [...wheel.children].forEach((option,i)=>{const selected=i===index;option.classList.toggle('is-active',selected);option.setAttribute('aria-selected',selected?'true':'false');});
+    };
+    const render=()=>{
+      const parts=localDateTimeParts();
+      dateText.textContent=parts.date?formatPickerDate(parts.date):(optionalDate?'毎日（指定時刻）':'日付を選択');
+      dateButton.setAttribute('aria-label',`${parts.date?formatPickerDate(parts.date):(optionalDate?'毎日':'日付未選択')}。日付カレンダーを開く`);
+      const time=parts.time||'18:00';
+      timeValue.textContent=time;
+      clockToggle.setAttribute('aria-label',`終了時刻 ${time} を変更`);
+      const [hours,minutes]=time.split(':').map(Number);
+      setWheel(hourWheel,hours||0);setWheel(minuteWheel,minutes||0);
+      const disabled=!!input.disabled;
+      dateButton.disabled=disabled;clearDate.disabled=disabled;clockToggle.disabled=disabled;
+      hourWheel.setAttribute('aria-disabled',disabled?'true':'false');minuteWheel.setAttribute('aria-disabled',disabled?'true':'false');
+      hourWheel.tabIndex=disabled?-1:0;minuteWheel.tabIndex=disabled?-1:0;
+      if(disabled){instance.close();clockPanel.hidden=true;clockToggle.setAttribute('aria-expanded','false');timePicker.classList.remove('is-open');}
+      if(!calendar.hidden){renderCalendar();positionCalendar();}
+    };
+    const commit=()=>{
+      const parts=localDateTimeParts();
+      const time=`${wheelValue(hourWheel)}:${wheelValue(minuteWheel)}`;
+      if(input.type==='datetime-local') input.value=`${parts.date||readDateForCalendar()}T${time}`;
+      else {input.value=time;if(dateInput)dateInput.value=parts.date||'';}
+      render();triggerEvents();
+    };
+    const settleWheel=(wheel)=>{
+      const value=Math.max(0,Math.min(wheel.children.length-1,Math.round(wheel.scrollTop/36)));
+      setWheel(wheel,value);
+      commit();
+    };
+    const open=()=>{
+      if(activeDaylogCalendar&&activeDaylogCalendar!==instance)activeDaylogCalendar.close();
+      clockPanel.hidden=true;timePicker.classList.remove('is-open');clockToggle.setAttribute('aria-expanded','false');
+      const parts=localDateTimeParts();const date=parts.date||readDateForCalendar();
+      const [y,m]=date.split('-').map(Number);instance.year=y;instance.month=m-1;
+      calendar.hidden=false;dateButton.setAttribute('aria-expanded','true');activeDaylogCalendar=instance;renderCalendar();positionCalendar();
+      window.addEventListener('scroll',positionCalendar,true);window.addEventListener('resize',positionCalendar);
+      requestAnimationFrame(positionCalendar);
+    };
+    dateButton.addEventListener('click',()=>{if(input.disabled)return;clockPanel.hidden=true;timePicker.classList.remove('is-open');clockToggle.setAttribute('aria-expanded','false');if(!calendar.hidden)instance.close();else open();});
+    clockToggle.addEventListener('click',()=>{if(input.disabled)return;instance.close();const opening=clockPanel.hidden;clockPanel.hidden=!opening;timePicker.classList.toggle('is-open',opening);clockToggle.setAttribute('aria-expanded',opening?'true':'false');if(opening)render();});
+    const bindWheel=(wheel)=>{
+      let settleTimer=0;
+      wheel.addEventListener('scroll',()=>{
+        if(settleTimer)clearTimeout(settleTimer);
+        settleTimer=setTimeout(()=>{settleTimer=0;daylogWheelSettleTimers.delete(wheel);if(!input.disabled)settleWheel(wheel);},130);
+        daylogWheelSettleTimers.set(wheel,settleTimer);
+      },{passive:true});
+      wheel.addEventListener('click',event=>{const option=event.target.closest('.routine-time-wheel-option');if(option&&!input.disabled){setWheel(wheel,Number(option.dataset.index));commit();}});
+      wheel.addEventListener('keydown',event=>{
+        if(input.disabled)return;
+        const current=Math.round(wheel.scrollTop/36);let next=current;
+        if(event.key==='ArrowUp')next--;else if(event.key==='ArrowDown')next++;else if(event.key==='PageUp')next-=5;else if(event.key==='PageDown')next+=5;else if(event.key==='Home')next=0;else if(event.key==='End')next=wheel.children.length-1;else return;
+        event.preventDefault();setWheel(wheel,next);commit();
+      });
+    };
+    bindWheel(hourWheel);bindWheel(minuteWheel);
+    clearDate.addEventListener('click',()=>{if(input.disabled||!dateInput)return;dateInput.value='';commit();instance.close();});
+    calendar.addEventListener('click',event=>{
+      const day=event.target.closest('[data-dt-day]');
+      if(day&&!day.disabled){const key=day.dataset.dtDay;if(input.type==='datetime-local'){const time=(input.value.split('T')[1]||'18:00');input.value=`${key}T${time}`;}else if(dateInput)dateInput.value=key;instance.close();render();triggerEvents();return;}
+      const action=event.target.closest('[data-dt-action]')?.dataset.dtAction;
+      if(action==='prev'||action==='next'){const view=new Date(instance.year,instance.month+(action==='prev'?-1:1),1);instance.year=view.getFullYear();instance.month=view.getMonth();renderCalendar();return;}
+      if(event.target.closest('[data-dt-today]')){const key=typeof todayKey==='function'?todayKey():new Date().toLocaleDateString('sv-SE');if(input.type==='datetime-local'){const time=(input.value.split('T')[1]||'18:00');input.value=`${key}T${time}`;}else if(dateInput)dateInput.value=key;instance.close();render();triggerEvents();}
+    });
+    input.addEventListener('input',render);input.addEventListener('change',render);
+    instance.render=render;instance.open=open;instance.close=()=>{calendar.hidden=true;dateButton.setAttribute('aria-expanded','false');window.removeEventListener('scroll',positionCalendar,true);window.removeEventListener('resize',positionCalendar);if(activeDaylogCalendar===instance)activeDaylogCalendar=null;};
+    daylogDateTimePickers.set(input,instance);render();return instance;
+  }
+  function syncDateTimePicker(input) { daylogDateTimePickers.get(input)?.render(); }
+  document.addEventListener('pointerdown',event=>{
+    const target=event.target;
+    if(activeDaylogCalendar&&!activeDaylogCalendar.wrapper.contains(target)&&!activeDaylogCalendar.calendar.contains(target))activeDaylogCalendar.close();
+    if(!target.closest('.daylog-datetime-control')&&!target.closest('.daylog-datetime-calendar'))document.querySelectorAll('.daylog-time-picker').forEach(picker=>{picker.querySelector('.routine-time-picker-panel').hidden=true;picker.classList.remove('is-open');picker.querySelector('.routine-time-picker-trigger')?.setAttribute('aria-expanded','false');});
+  });
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){activeDaylogCalendar?.close();document.querySelectorAll('.daylog-time-picker').forEach(picker=>{picker.querySelector('.routine-time-picker-panel').hidden=true;picker.classList.remove('is-open');picker.querySelector('.routine-time-picker-trigger')?.setAttribute('aria-expanded','false');});}});
+
   function renderAutoStopControls(active = getActive()) {
     const panel = $('autoStopPanel');
     const scope = $('autoStopScope'), mode = $('autoStopMode');
@@ -3710,6 +4168,8 @@
       duration.disabled = true;
       time.value = config.time;
       time.disabled = true;
+      $('autoStopDate').value = config.date || '';
+      syncDateTimePicker(time);
       syncCustomSelect(scope); syncCustomSelect(mode);
       durationWrap.hidden = config.mode !== 'duration';
       timeWrap.hidden = config.mode !== 'time';
@@ -3723,10 +4183,13 @@
     mode.disabled = autoStopScope !== 'custom';
     duration.disabled = autoStopScope !== 'custom';
     time.disabled = autoStopScope !== 'custom';
+    $('autoStopDate').disabled = autoStopScope !== 'custom';
     scope.value = autoStopScope;
     mode.value = config.mode;
     duration.value = String(config.durationMinutes);
     time.value = config.time;
+    $('autoStopDate').value = config.date || '';
+    syncDateTimePicker(time);
     syncCustomSelect(scope); syncCustomSelect(mode);
     durationWrap.hidden = config.mode !== 'duration';
     timeWrap.hidden = config.mode !== 'time';
@@ -3734,12 +4197,13 @@
     if (autoStopScope === 'custom') {
       hint.textContent = `今回だけ：${describeAutoStop(config)}`;
       const pauseBehavior = config.mode === 'duration' ? '一時停止中はカウントを止めます。' : config.mode === 'time' ? '一時停止中でも終了します。' : '';
-      note.textContent = config.mode === 'off' ? 'この回は自動終了しません。' : `この回は ${describeAutoStop(config)} に自動終了します。${pauseBehavior}`;
+      const datedExpired = config.mode === 'time' && config.date && !nextLocalTimeStamp(Date.now(),config.time,config.date);
+      note.textContent = config.mode === 'off' ? 'この回は自動終了しません。' : `${datedExpired ? '指定日時を過ぎています。日付を選び直してください。' : `この回は ${describeAutoStop(config)} に自動終了します。`}${config.mode === 'time' ? (config.date ? '指定した日付だけ有効です。' : '日付なしは毎日同じ時刻に終了します。') : ''}${pauseBehavior}`;
     } else {
       const labelName = selectedLabel?.name || '選択中のラベル';
       hint.textContent = `${labelName}｜デフォルト：${describeAutoStop(config)}`;
       const pauseBehavior = config.mode === 'duration' ? '一時停止中はカウントを止めます。' : config.mode === 'time' ? '一時停止中でも終了します。' : '';
-      note.textContent = config.mode === 'off' ? 'このラベルは自動終了なしに設定されています。設定画面でラベルごとに変更できます。' : `このラベルのデフォルト：${describeAutoStop(config)}。${pauseBehavior}今回だけ変える場合は「今回だけ変更」を選択してください。`;
+      note.textContent = config.mode === 'off' ? 'このラベルは自動終了なしに設定されています。設定画面でラベルごとに変更できます。' : `このラベルのデフォルト：${describeAutoStop(config)}。${config.mode === 'time' ? (config.date ? '指定した日付だけ有効です。' : '日付なしは毎日同じ時刻に終了します。') : ''}${pauseBehavior}今回だけ変える場合は「今回だけ変更」を選択してください。`;
     }
   }
   function renderAutoStopReview() {
@@ -3763,13 +4227,13 @@
     const segment = session.segments[segmentIndex];
     if (kind === 'running') {
       $('autoStopReviewText').textContent = `「${labelPath(session.labelName, session.subLabelName)}」を計測中です。切り忘れた場合は、実際に終えた時刻を選んで記録できます。`;
-      $('autoStopReviewTimeLabel').textContent = '修正後の終了時刻';
+      $('autoStopReviewTimeLabel').textContent = '修正後の終了日時';
     } else if (kind === 'paused') {
       $('autoStopReviewText').textContent = `「${labelPath(session.labelName, session.subLabelName)}」は一時停止中です。終了時刻の修正は、計測を再開するか終了してから行えます。`;
-      $('autoStopReviewTimeLabel').textContent = '修正後の終了時刻';
+      $('autoStopReviewTimeLabel').textContent = '修正後の終了日時';
     } else {
       $('autoStopReviewText').textContent = `直近の「${labelPath(session.labelName, session.subLabelName)}」は ${fmtDateLong(todayKey(new Date(session.endedAt || getSessionEndStamp(session))))} ${fmtTime(session.endedAt || getSessionEndStamp(session))} に終了した記録です。終了時刻だけを調整できます。`;
-      $('autoStopReviewTimeLabel').textContent = '修正後の終了時刻';
+      $('autoStopReviewTimeLabel').textContent = '修正後の終了日時';
     }
     if (changedTarget) {
       input.value = toLocalDateTimeInput(kind === 'running' ? Date.now() : (session.endedAt || getSessionEndStamp(session) || Date.now()));
@@ -3779,6 +4243,7 @@
     input.disabled = !canEdit;
     input.min = segment ? toLocalDateTimeInput(segment.startAt) : '';
     input.max = toLocalDateTimeInput(Date.now());
+    syncDateTimePicker(input);
     quickButtons.querySelectorAll('[data-quick-minutes]').forEach(button => {
       const offset = Number(button.dataset.quickMinutes);
       const candidate = new Date(toLocalDateTimeInput(Date.now() - offset * 60000)).getTime();
@@ -3791,7 +4256,7 @@
     updateAutoStopCorrectionPreview();
   }
   function updateAutoStopOverrideFromControls() {
-    autoStopOverride = normalizeAutoStop({ mode:$('autoStopMode').value, durationMinutes:$('autoStopDuration').value, time:$('autoStopTime').value });
+    autoStopOverride = normalizeAutoStop({ mode:$('autoStopMode').value, durationMinutes:$('autoStopDuration').value, time:$('autoStopTime').value, date:$('autoStopDate').value });
     save();
   }
   function stopTimerFrames() {
@@ -3831,7 +4296,7 @@
       autoStopRemainingMs = autoStop.durationMinutes * 60000;
       autoStopAt = now + autoStopRemainingMs;
     } else if (autoStop.mode === 'time') {
-      autoStopAt = nextLocalTimeStamp(now, autoStop.time);
+      autoStopAt = nextLocalTimeStamp(now, autoStop.time, autoStop.date);
     }
     const subLabel=findSubLabel(label.id,selectedSubLabelId);
     const newSession = {id:makeId(),labelId:label.id,labelName:label.name,labelColor:label.color,labelMarkerIndex:label.markerIndex,subLabelId:subLabel?.id||'',subLabelName:subLabel?.name||'',createdAt:now,endedAt:null,status:'running',segments:[{startAt:now,endAt:null}],autoStop,autoStopAt,autoStopRemainingMs,autoStopReview:false,autoStopReviewSegmentIndex:-1};
@@ -4174,21 +4639,23 @@
 
       label.autoStopDefault=normalizeAutoStop(label.autoStopDefault);
       const autoBox=document.createElement('section'); autoBox.className='label-auto-stop';
-      autoBox.innerHTML=`<div class="label-options-heading">自動終了のデフォルト</div><select class="label-auto-mode" aria-label="${escapeHtml(label.name)}の自動終了方法"><option value="off">自動終了しない</option><option value="duration">指定した時間後</option><option value="time">指定時刻</option></select><div class="label-auto-values"><label class="label-auto-duration-wrap">経過時間（分）<input class="label-auto-duration" type="number" min="1" max="10080" step="1" inputmode="numeric"></label><label class="label-auto-time-wrap">終了時刻<input class="label-auto-time" type="time"></label></div><p class="setting-note">このラベルで計測を始めるときの初期設定です。タイマー下で、その回だけ変更できます。</p>`;
+      autoBox.innerHTML=`<div class="label-options-heading">自動終了のデフォルト</div><select class="label-auto-mode" aria-label="${escapeHtml(label.name)}の自動終了方法"><option value="off">自動終了しない</option><option value="duration">指定した時間後</option><option value="time">指定時刻</option></select><div class="label-auto-values"><label class="label-auto-duration-wrap">経過時間（分）<input class="label-auto-duration" type="number" min="1" max="10080" step="1" inputmode="numeric"></label><div class="label-auto-time-wrap"><span>終了日時</span><input class="label-auto-time" type="time"><input class="label-auto-date" type="hidden" value=""></div></div><p class="setting-note">日付を指定すると、その日だけ設定時刻に終了します。日付なしなら毎日同じ時刻です。タイマー下で、その回だけ変更できます。</p>`;
       const autoMode=autoBox.querySelector('.label-auto-mode');
       const autoDuration=autoBox.querySelector('.label-auto-duration');
       decorateSelect(autoMode);
       const autoTime=autoBox.querySelector('.label-auto-time');
+      const autoDate=autoBox.querySelector('.label-auto-date');
       const autoValues=autoBox.querySelector('.label-auto-values');
       autoMode.value=label.autoStopDefault.mode; syncCustomSelect(autoMode);
-      autoDuration.value=String(label.autoStopDefault.durationMinutes); autoTime.value=label.autoStopDefault.time;
+      autoDuration.value=String(label.autoStopDefault.durationMinutes); autoTime.value=label.autoStopDefault.time; autoDate.value=label.autoStopDefault.date || '';
+      mountDateTimePicker(autoTime,{optionalDate:true,dateInput:autoDate,minDate:()=>todayKey(),maxDate:()=>getDateKeyAfterYears(todayKey(),5)});
       const refreshAutoFields=()=>{
         autoValues.hidden=autoMode.value==='off';
         autoBox.querySelector('.label-auto-duration-wrap').hidden=autoMode.value!=='duration';
         autoBox.querySelector('.label-auto-time-wrap').hidden=autoMode.value!=='time';
       };
       const saveAutoDefault=()=>{
-        label.autoStopDefault=normalizeAutoStop({mode:autoMode.value,durationMinutes:autoDuration.value,time:autoTime.value});
+        label.autoStopDefault=normalizeAutoStop({mode:autoMode.value,durationMinutes:autoDuration.value,time:autoTime.value,date:autoDate.value});
         save(); if(selectedLabelId===label.id && autoStopScope==='default') renderAutoStopControls();
       };
       autoMode.addEventListener('change',()=>{refreshAutoFields();saveAutoDefault();});
@@ -5799,6 +6266,7 @@
   $('autoStopMode').addEventListener('change', () => { if (getActive()) return; updateAutoStopOverrideFromControls(); renderAutoStopControls(); });
   $('autoStopDuration').addEventListener('change', () => { if (getActive()) return; updateAutoStopOverrideFromControls(); renderAutoStopControls(); });
   $('autoStopTime').addEventListener('change', () => { if (getActive()) return; updateAutoStopOverrideFromControls(); renderAutoStopControls(); });
+  $('autoStopDate').addEventListener('change', () => { if (getActive()) return; updateAutoStopOverrideFromControls(); renderAutoStopControls(); });
   $('autoStopQuickButtons').addEventListener('click', event => {
     const button = event.target.closest('[data-quick-minutes]');
     if (!button || button.disabled) return;
@@ -5809,6 +6277,7 @@
     if (!isAutoStopCorrectionValid(target, candidate)) { showToast('この時刻には修正できません'); return; }
     $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(item => { item.dataset.selected = item === button ? 'true' : 'false'; });
     $('autoStopReviewTime').value = toLocalDateTimeInput(candidate);
+    syncDateTimePicker($('autoStopReviewTime'));
     updateAutoStopCorrectionPreview();
   });
   $('autoStopReviewTime').addEventListener('input', () => {
@@ -7428,7 +7897,351 @@
       pickerLabel.classList.remove('is-disabled');
     }
   });
+
+  // v180: search-index gate. Browser Find-in-Page reveals this hidden token;
+  // the button is never present in the normal UI until that exact index entry is found.
+  const maintenanceSearchIndex = $('maintenanceSearchIndex');
+  const maintenanceEntryButton = $('maintenanceEntryBtn');
+  const maintenanceSearchOverlay = $('maintenanceSearchOverlay');
+  const MAINTENANCE_SEARCH_INDEX = Object.freeze(['DAYLOG-VAULT-EDIT-7F3A9C21']);
+  function revealMaintenanceEntryButton() { maintenanceEntryButton.hidden=false; }
+  const maintenanceScreen = $('maintenanceScreen');
+  const appShell = document.querySelector('.app-shell');
+  let maintenanceSelectedSessionId = '';
+  let maintenanceListPage = 1;
+  let maintenancePageSize = 50;
+  let maintenanceUndoSnapshot = null;
+  let maintenanceRecordsCacheData = null;
+  let maintenanceRecordsCache = [];
+  let maintenanceSortedCache = new Map();
+  const maintenanceDateTimeFormatter = new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const maintenanceFmtDateTime = stamp => maintenanceDateTimeFormatter.format(new Date(stamp));
+  const maintenanceSessionDuration = session => (session.segments || []).reduce((sum,part)=>sum+Math.max(0,(Number(part.endAt)||0)-(Number(part.startAt)||0)),0);
+  function invalidateMaintenanceRecordCache() { maintenanceRecordsCacheData=null; maintenanceRecordsCache=[]; maintenanceSortedCache=new Map(); }
+  function maintenanceCompletedSessions(sortKey='newest') {
+    if(maintenanceRecordsCacheData!==data) {
+      maintenanceRecordsCacheData=data;
+      maintenanceRecordsCache=data.sessions.filter(session=>session.status==='done' && Array.isArray(session.segments) && session.segments.length).map(session=>{
+        const startAt=Number(session.segments?.[0]?.startAt)||Number(session.createdAt)||0;
+        const endAt=getSessionEndStamp(session);
+        const date=todayKey(new Date(startAt));
+        const searchText=[session.labelName,session.subLabelName,date,maintenanceFmtDateTime(startAt),maintenanceFmtDateTime(endAt),session.id].join(' ').toLocaleLowerCase('ja-JP');
+        return {session,startAt,endAt,duration:maintenanceSessionDuration(session),searchText};
+      });
+      maintenanceSortedCache=new Map();
+    }
+    if(!maintenanceSortedCache.has(sortKey)) {
+      const records=maintenanceRecordsCache.slice();
+      records.sort((a,b)=>{
+        if(sortKey==='oldest') return a.endAt-b.endAt;
+        if(sortKey==='longest') return (b.duration-a.duration) || (b.endAt-a.endAt);
+        if(sortKey==='shortest') return (a.duration-b.duration) || (b.endAt-a.endAt);
+        return b.endAt-a.endAt;
+      });
+      maintenanceSortedCache.set(sortKey,records);
+    }
+    return maintenanceSortedCache.get(sortKey);
+  }
+
+  maintenanceSearchIndex?.addEventListener('beforematch',()=>{
+    maintenanceSearchIndex.classList.add('visually-hidden');
+    revealMaintenanceEntryButton();
+  });
+  function openMaintenanceCodeSearch() {
+    maintenanceSearchOverlay.hidden=false;maintenanceSearchOverlay.setAttribute('aria-hidden','false');
+    $('maintenanceCodeQuery').value='';requestAnimationFrame(()=>$('maintenanceCodeQuery').focus({preventScroll:true}));
+  }
+  function closeMaintenanceCodeSearch() { maintenanceSearchOverlay.hidden=true;maintenanceSearchOverlay.setAttribute('aria-hidden','true'); }
+  const maintenanceBrand=document.querySelector('.brand');
+  let maintenanceBrandHoldTimer=0;
+  maintenanceBrand?.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse')return;
+    clearTimeout(maintenanceBrandHoldTimer);
+    maintenanceBrandHoldTimer=window.setTimeout(()=>{maintenanceBrandHoldTimer=0;openMaintenanceCodeSearch();},850);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>maintenanceBrand?.addEventListener(type,()=>{clearTimeout(maintenanceBrandHoldTimer);maintenanceBrandHoldTimer=0;}));
+  maintenanceBrand?.addEventListener('contextmenu',event=>event.preventDefault());
+  maintenanceBrand?.addEventListener('dblclick',openMaintenanceCodeSearch);
+  $('maintenanceCodeSearchForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const query=$('maintenanceCodeQuery').value.trim().toUpperCase();
+    if(MAINTENANCE_SEARCH_INDEX.includes(query)){
+      maintenanceSearchIndex.classList.add('visually-hidden');revealMaintenanceEntryButton();closeMaintenanceCodeSearch();showToast('保守用コードを確認しました。');
+    } else { showToast('一致するインデックスコードがありません。'); }
+  });
+  $('maintenanceSearchClose').addEventListener('click',closeMaintenanceCodeSearch);
+  maintenanceSearchOverlay.addEventListener('click',event=>{if(event.target===maintenanceSearchOverlay)closeMaintenanceCodeSearch();});
+
+  function updateMaintenanceSummary() {
+    const completed=maintenanceCompletedSessions('newest');
+    $('maintenanceTotalCount').textContent=completed.length.toLocaleString('ja-JP');
+    $('maintenanceLabelCount').textContent=data.labels.length.toLocaleString('ja-JP');
+    $('maintenanceEditableCount').textContent=completed.length.toLocaleString('ja-JP');
+  }
+  function maintenanceLocalDateStart(value) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')) return NaN;
+    const [year,month,day]=value.split('-').map(Number);
+    return new Date(year,month-1,day).getTime();
+  }
+  function maintenanceGetDateBounds() {
+    const period=$('maintenancePeriodFilter').value;
+    const now=new Date();
+    if(period==='30'||period==='90') {
+      const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(Number(period)-1));
+      return {from:start.getTime(),to:new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime(),label:`直近${period}日`};
+    }
+    if(period==='year') {
+      return {from:new Date(now.getFullYear(),0,1).getTime(),to:new Date(now.getFullYear()+1,0,1).getTime(),label:`${now.getFullYear()}年`};
+    }
+    if(period==='custom') {
+      const fromValue=$('maintenanceDateFrom').value;
+      const toValue=$('maintenanceDateTo').value;
+      const from=fromValue?maintenanceLocalDateStart(fromValue):NaN;
+      const toStart=toValue?maintenanceLocalDateStart(toValue):NaN;
+      return {from:Number.isFinite(from)?from:-Infinity,to:Number.isFinite(toStart)?new Date(new Date(toStart).getFullYear(),new Date(toStart).getMonth(),new Date(toStart).getDate()+1).getTime():Infinity,label:'指定期間'};
+    }
+    return {from:-Infinity,to:Infinity,label:'全期間'};
+  }
+  function populateMaintenanceFilterLabels() {
+    const select=$('maintenanceLabelFilter');
+    const current=select.value;
+    select.replaceChildren();
+    const all=document.createElement('option');all.value='';all.textContent='すべてのラベル';select.appendChild(all);
+    for(const label of data.labels) {
+      const option=document.createElement('option');option.value=label.id;option.textContent=label.name;select.appendChild(option);
+    }
+    select.value=data.labels.some(label=>label.id===current)?current:'';
+    syncCustomSelect(select);
+  }
+  function maintenanceResetPage() { maintenanceListPage=1; }
+  function renderMaintenanceList() {
+    const host=$('maintenanceRecordList');
+    const query=$('maintenanceFilter').value.trim().toLocaleLowerCase('ja-JP');
+    const labelId=$('maintenanceLabelFilter').value;
+    const bounds=maintenanceGetDateBounds();
+    const sortKey=$('maintenanceSort').value;
+    const all=maintenanceCompletedSessions(sortKey);
+    const filtered=[];
+    for(const entry of all) {
+      const session=entry.session;
+      if(labelId&&session.labelId!==labelId) continue;
+      if(entry.startAt<bounds.from||entry.startAt>=bounds.to) continue;
+      if(query&&!entry.searchText.includes(query)) continue;
+      filtered.push(entry);
+    }
+    const total=filtered.length;
+    const pageCount=Math.max(1,Math.ceil(total/maintenancePageSize));
+    maintenanceListPage=Math.min(Math.max(1,maintenanceListPage),pageCount);
+    const startIndex=(maintenanceListPage-1)*maintenancePageSize;
+    const visible=filtered.slice(startIndex,startIndex+maintenancePageSize);
+    $('maintenanceListCount').textContent=`${total.toLocaleString('ja-JP')}件`;
+    $('maintenanceFilteredSummary').textContent=`${total.toLocaleString('ja-JP')}件 / 全${all.length.toLocaleString('ja-JP')}件 · ${bounds.label}`;
+    $('maintenancePageStatus').textContent=`${maintenanceListPage.toLocaleString('ja-JP')} / ${pageCount.toLocaleString('ja-JP')}ページ · ${total.toLocaleString('ja-JP')}件`;
+    $('maintenancePrevPage').disabled=maintenanceListPage<=1;
+    $('maintenanceNextPage').disabled=maintenanceListPage>=pageCount;
+    $('maintenancePager').hidden=total===0;
+    $('maintenancePageSize').value=String(maintenancePageSize);
+    host.replaceChildren();
+    if(!total) {
+      const empty=document.createElement('div');empty.className='maintenance-list-empty';
+      empty.textContent=all.length?'検索・絞り込み条件に一致する記録はありません。':'完了済みの記録はありません。';host.appendChild(empty);
+      return;
+    }
+    for(const entry of visible) {
+      const session=entry.session;
+      const row=document.createElement('button');row.type='button';row.className='maintenance-record-item';
+      row.dataset.sessionId=session.id;row.setAttribute('aria-pressed',String(session.id===maintenanceSelectedSessionId));
+      const main=document.createElement('span');main.className='maintenance-record-main';
+      const name=document.createElement('span');name.className='maintenance-record-name';
+      name.textContent=labelPath(session.labelName,session.subLabelName);
+      const meta=document.createElement('span');meta.className='maintenance-record-meta';
+      meta.textContent=`${maintenanceFmtDateTime(session.createdAt)} — ${maintenanceFmtDateTime(getSessionEndStamp(session))} · ${session.segments.length}区間`;
+      main.append(name,meta);
+      const duration=document.createElement('span');duration.className='maintenance-record-duration';duration.textContent=fmtDuration(entry.duration,true);
+      row.append(main,duration);host.appendChild(row);
+    }
+    if(maintenanceSelectedSessionId) {
+      const selectedStillMatches=filtered.some(entry=>entry.session.id===maintenanceSelectedSessionId);
+      if(!selectedStillMatches) clearMaintenanceEdit();
+    }
+  }
+  function populateMaintenanceLabels(session) {
+    const labelSelect=$('maintenanceLabelSelect');
+    labelSelect.replaceChildren();
+    for(const label of data.labels) {
+      const option=document.createElement('option');option.value=label.id;option.textContent=label.name;labelSelect.appendChild(option);
+    }
+    labelSelect.value=data.labels.some(label=>label.id===session.labelId)?session.labelId:(data.labels[0]?.id||'');
+    syncCustomSelect(labelSelect);
+    populateMaintenanceSubLabels(session.subLabelId,session.subLabelName);
+  }
+  function populateMaintenanceSubLabels(selectedId='',selectedName='') {
+    const select=$('maintenanceSubLabelSelect');select.replaceChildren();
+    const none=document.createElement('option');none.value='';none.textContent='サブラベルなし';select.appendChild(none);
+    const label=findLabel($('maintenanceLabelSelect').value);
+    if(!label) { syncCustomSelect(select); return; }
+    let found=false;
+    for(const sub of label.subLabels||[]) {
+      const option=document.createElement('option');option.value=sub.id;option.textContent=sub.name;select.appendChild(option);
+      if(sub.id===selectedId)found=true;
+    }
+    if(selectedId&&!found&&selectedName) {
+      const option=document.createElement('option');option.value=selectedId;option.textContent=`${selectedName}（現在の記録）`;select.appendChild(option);
+    }
+    select.value=selectedId||'';
+    syncCustomSelect(select);
+  }
+  function clearMaintenanceEdit() {
+    maintenanceSelectedSessionId='';
+    $('maintenanceEditForm').hidden=true;$('maintenanceEditEmpty').hidden=false;
+    $('maintenanceEditStatus').textContent='未選択';
+    $('maintenanceUndoBox').hidden=true;
+    renderMaintenanceList();
+  }
+  function openMaintenanceEditor(sessionId) {
+    const session=data.sessions.find(item=>item.id===sessionId&&item.status==='done');
+    if(!session)return;
+    maintenanceSelectedSessionId=session.id;
+    $('maintenanceEditEmpty').hidden=true;$('maintenanceEditForm').hidden=false;
+    $('maintenanceEditStatus').textContent='編集中';
+    $('maintenanceSelectedSummary').textContent=`${labelPath(session.labelName,session.subLabelName)} · ${session.segments.length}区間 · 記録ID ${session.id}`;
+    populateMaintenanceLabels(session);
+    $('maintenanceStartAt').value=toLocalDateTimeInput(session.segments[0].startAt);
+    $('maintenanceEndAt').value=toLocalDateTimeInput(session.segments[session.segments.length-1].endAt??session.endedAt);
+    syncDateTimePicker($('maintenanceStartAt'));syncDateTimePicker($('maintenanceEndAt'));
+    $('maintenanceSegmentNote').textContent=session.segments.length>1
+      ? `この記録は${session.segments.length}区間です。最初の開始時刻と最後の終了時刻を編集します。途中の${session.segments.length-1}か所の休止区間はそのまま維持されます。`
+      : 'この記録は1区間です。開始日時と終了日時を編集できます。';
+    $('maintenanceUndoBox').hidden=!(maintenanceUndoSnapshot&&maintenanceUndoSnapshot.sessionId===session.id);
+    renderMaintenanceList();
+  }
+  function enterMaintenanceScreen() {
+    invalidateMaintenanceRecordCache();
+    maintenanceListPage=1;maintenanceSelectedSessionId='';
+    $('maintenanceFilter').value='';$('maintenanceLabelFilter').value='';$('maintenancePeriodFilter').value='all';
+    $('maintenanceDateFrom').value='';$('maintenanceDateTo').value='';$('maintenanceSort').value='newest';maintenancePageSize=50;$('maintenancePageSize').value='50';
+    $('maintenanceDateRange').hidden=true;populateMaintenanceFilterLabels();
+    updateMaintenanceSummary();renderMaintenanceList();clearMaintenanceEdit();
+    appShell.hidden=true;maintenanceScreen.hidden=false;
+    document.body.style.overflow='hidden';
+    requestAnimationFrame(()=>$('maintenanceFilter').focus({preventScroll:true}));
+  }
+  function exitMaintenanceScreen() {
+    activeDaylogCalendar?.close();
+    maintenanceScreen.hidden=true;appShell.hidden=false;
+    document.body.style.overflow='';
+    renderAll();
+    maintenanceEntryButton.focus({preventScroll:true});
+  }
+  function validateMaintenanceTimeChange(targetSession, candidateSegments) {
+    const now=Date.now();
+    if(!candidateSegments.length||candidateSegments.length>MAX_SEGMENTS_PER_SESSION)return '時間区間の数が正しくありません。';
+    let previousEnd=-Infinity;
+    for(const [index,part] of candidateSegments.entries()) {
+      if(!Number.isFinite(part.startAt)||!Number.isFinite(part.endAt)||part.startAt<=0||part.endAt<part.startAt)return `${index+1}区間目の開始・終了日時を確認してください。`;
+      if(part.startAt<previousEnd)return '休止区間を含む時刻の順序が逆転しています。';
+      if(part.endAt>now+60000)return '未来の時刻は保存できません。';
+      previousEnd=part.endAt;
+    }
+    for(const other of data.sessions) {
+      if(other.id===targetSession.id)continue;
+      for(const a of candidateSegments) for(const b of (other.segments||[])) {
+        const bEnd=Number.isFinite(b.endAt)?b.endAt:(other.status==='running'?now:b.startAt);
+        if(Math.max(a.startAt,b.startAt)<Math.min(a.endAt,bEnd))return `「${labelPath(other.labelName,other.subLabelName)}」の記録と時間が重なります。`;
+      }
+    }
+    return '';
+  }
+  function commitMaintenanceSnapshot(candidate, successMessage) {
+    const normalized=normalizeData(candidate,{strict:true});
+    persistDataSnapshot(normalized);
+    data=normalized;invalidateDataCaches();resetActiveSessionCache();
+    populateMaintenanceFilterLabels();
+    renderAll();updateMaintenanceSummary();renderMaintenanceList();
+    showToast(successMessage);return true;
+  }
+  $('maintenanceEntryBtn').addEventListener('click',enterMaintenanceScreen);
+  $('maintenanceCloseBtn').addEventListener('click',exitMaintenanceScreen);
+  $('maintenanceFilter').addEventListener('input',()=>{maintenanceResetPage();renderMaintenanceList();});
+  $('maintenanceLabelFilter').addEventListener('change',()=>{maintenanceResetPage();renderMaintenanceList();});
+  $('maintenanceSort').addEventListener('change',()=>{maintenanceResetPage();renderMaintenanceList();});
+  $('maintenancePeriodFilter').addEventListener('change',()=>{
+    $('maintenanceDateRange').hidden=$('maintenancePeriodFilter').value!=='custom';
+    maintenanceResetPage();renderMaintenanceList();
+  });
+  ['maintenanceDateFrom','maintenanceDateTo'].forEach(id=>$(id).addEventListener('change',()=>{maintenanceResetPage();renderMaintenanceList();}));
+  $('maintenanceDateClear').addEventListener('click',()=>{$('maintenanceDateFrom').value='';$('maintenanceDateTo').value='';maintenanceResetPage();renderMaintenanceList();});
+  $('maintenanceResetFilters').addEventListener('click',()=>{
+    $('maintenanceFilter').value='';$('maintenanceLabelFilter').value='';$('maintenanceSort').value='newest';$('maintenancePeriodFilter').value='all';
+    $('maintenanceDateFrom').value='';$('maintenanceDateTo').value='';$('maintenanceDateRange').hidden=true;
+    syncCustomSelect($('maintenanceLabelFilter'));syncCustomSelect($('maintenanceSort'));syncCustomSelect($('maintenancePeriodFilter'));
+    maintenanceResetPage();renderMaintenanceList();
+  });
+  $('maintenancePageSize').addEventListener('change',()=>{maintenancePageSize=Math.max(25,Math.min(200,Number($('maintenancePageSize').value)||50));maintenanceResetPage();renderMaintenanceList();});
+  $('maintenancePrevPage').addEventListener('click',()=>{maintenanceListPage=Math.max(1,maintenanceListPage-1);renderMaintenanceList();});
+  $('maintenanceNextPage').addEventListener('click',()=>{maintenanceListPage++;renderMaintenanceList();});
+  $('maintenanceRecordList').addEventListener('click',event=>{
+    const row=event.target.closest('[data-session-id]');if(row)openMaintenanceEditor(row.dataset.sessionId);
+  });
+  $('maintenanceLabelSelect').addEventListener('change',()=>populateMaintenanceSubLabels());
+  $('maintenanceCancelEditBtn').addEventListener('click',()=>{
+    if(maintenanceSelectedSessionId)openMaintenanceEditor(maintenanceSelectedSessionId);else clearMaintenanceEdit();
+  });
+  $('maintenanceEditForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const id=maintenanceSelectedSessionId;
+    const original=data.sessions.find(item=>item.id===id&&item.status==='done');
+    if(!original){showToast('編集対象の記録が見つかりません。');return;}
+    const startAt=new Date($('maintenanceStartAt').value).getTime();
+    const endAt=new Date($('maintenanceEndAt').value).getTime();
+    if(!Number.isFinite(startAt)||!Number.isFinite(endAt)){showToast('開始日時と終了日時を入力してください。');return;}
+    if(startAt>endAt){showToast('開始日時は終了日時より前にしてください。');return;}
+    const candidate=clone(data);
+    const target=candidate.sessions.find(item=>item.id===id);
+    const nextSegments=target.segments.map(part=>({...part}));
+    nextSegments[0].startAt=startAt;
+    nextSegments[nextSegments.length-1].endAt=endAt;
+    const problem=validateMaintenanceTimeChange(original,nextSegments);
+    if(problem){showToast(problem);return;}
+    target.segments=nextSegments;
+    target.createdAt=startAt;
+    target.endedAt=Math.max(...nextSegments.map(part=>part.endAt));
+    const label=data.labels.find(item=>item.id===$('maintenanceLabelSelect').value);
+    if(!label){showToast('ラベルを選択してください。');return;}
+    target.labelId=label.id;target.labelName=label.name;target.labelColor=label.color;target.labelMarkerIndex=label.markerIndex;
+    const subId=$('maintenanceSubLabelSelect').value;
+    const sub=label.subLabels.find(item=>item.id===subId);
+    if(sub){target.subLabelId=sub.id;target.subLabelName=sub.name;}
+    else if(subId && subId===original.subLabelId){target.subLabelId=original.subLabelId;target.subLabelName=original.subLabelName;}
+    else {target.subLabelId='';target.subLabelName='';}
+    maintenanceUndoSnapshot={sessionId:id,before:clone(original)};
+    try {
+      commitMaintenanceSnapshot(candidate,'記録を更新しました。');
+      openMaintenanceEditor(id);
+      $('maintenanceUndoBox').hidden=false;
+      $('maintenanceUndoText').textContent='この記録の直前の変更を取り消せます。';
+    } catch(error) {
+      maintenanceUndoSnapshot=null;
+      showToast(error?.message||'保存できませんでした。変更前のデータを維持しています。');
+    }
+  });
+  $('maintenanceUndoBtn').addEventListener('click',()=>{
+    const undo=maintenanceUndoSnapshot;
+    if(!undo||undo.sessionId!==maintenanceSelectedSessionId)return;
+    const candidate=clone(data);const index=candidate.sessions.findIndex(item=>item.id===undo.sessionId);
+    if(index<0){showToast('取り消し対象の記録が見つかりません。');return;}
+    candidate.sessions[index]=clone(undo.before);
+    try {
+      commitMaintenanceSnapshot(candidate,'直前の編集を取り消しました。');
+      maintenanceUndoSnapshot=null;openMaintenanceEditor(undo.sessionId);$('maintenanceUndoBox').hidden=true;
+    } catch(error) { showToast(error?.message||'取り消しを保存できませんでした。現在の記録は変更していません。'); }
+  });
+
   document.querySelectorAll('select').forEach(decorateSelect);
+  mountDateTimePicker($('autoStopTime'),{optionalDate:true,dateInput:$('autoStopDate'),minDate:()=>todayKey(),maxDate:()=>getDateKeyAfterYears(todayKey(),5)});
+  mountDateTimePicker($('autoStopReviewTime'),{optionalDate:false});
+  mountDateTimePicker($('maintenanceStartAt'),{optionalDate:false});
+  mountDateTimePicker($('maintenanceEndAt'),{optionalDate:false});
   processAutoStopExpiry();
   buildClockTicks();
   if (startupMigrationPending) save();

@@ -1,22 +1,30 @@
-DAYLOG v178 STABILITY AUDIT
+DAYLOG v182 — Final Stability Audit
 
-Scope
-- Preserve the v177 quick correction feature inside the existing auto-stop disclosure.
-- Make session correction, undo and auto-stop confirmation rollback-safe when storage writes fail.
-- Keep undo reachable if an edited session no longer sorts as the newest completed session.
+Release
+- App version metadata: 182.
+- Data schema v6 and daylog.data.v3 key unchanged.
+- PWA cache: daylog-final-stable-maintenance-editor-v182.
+- v181 cache retired explicitly.
 
-Data and compatibility
-- Data version remains v6; JSON export/import shape unchanged.
-- No new persistent fields.
-- Correction still updates only the selected segment end and session end/status/review fields.
-- Existing timer and auto-stop scheduling resume after undo via active-session cache refresh.
+Browser tests
+- 5k sessions: 23/23 PASS.
+- 20k sessions: 23/23 PASS.
+- 100k synthetic memory-backed sessions: load 20.63 s; editor open 1.92 s; first 50 rows only; 2,000 pages; ID lookup; page errors 0.
+- Desktop maintenance editor regression: 28/28 PASS.
+- Mobile maintenance editor regression: 28/28 PASS.
+- Viewports tested: 320, 360, 375, 390, 430, 768, 1024 px; no horizontal overflow.
+- Storage failure protection and undo covered by desktop/mobile regression tests.
 
-Verification
-- Chromium: running backdate, completed edit, custom datetime, undo, overlap rejection, pending review, paused guard.
-- Storage fault injection: QuotaExceededError for correction and undo; rollback verified.
-- Sort-order change: undo remains available and restores the edited session.
-- Seven responsive widths, no horizontal overflow, zero runtime page errors.
-- Node syntax, CSS parser, HTML ID/ARIA, PWA ZIP CRC/parity and manifest assets.
+Static / package tests
+- Inline JavaScript Node syntax: PASS.
+- Service Worker Node syntax: PASS.
+- CSS tinycss2 parse: PASS.
+- Duplicate IDs: none.
+- label-for / ARIA references: all resolve.
+- PWA manifest icon and APP_SHELL file references: all exist.
+- ZIP CRC: PASS; exactly 20 files.
+- Standalone HTML equals PWA index.html byte-for-byte.
 
-Limitations
-- Physical iOS Safari/PWA offline and assistive-technology testing not performed.
+Boundaries
+- 100k browser stress test uses a memory-backed test storage adapter; it is not a real persistent localStorage quota test.
+- Physical iPhone/iPad Safari, installed-PWA offline launch and screen-reader user testing were not performed.

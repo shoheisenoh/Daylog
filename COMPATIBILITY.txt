@@ -1,11 +1,21 @@
-DAYLOG v178 COMPATIBILITY
+DAYLOG v182 — Compatibility Report
 
-- Application version: v178.
-- Data version: v6 unchanged; JSON backup format unchanged.
-- Existing session and segment fields are used; no new persistent properties.
-- Running session has priority; otherwise the latest completed session is editable.
-- A paused session cannot be quick-corrected until resumed or ended.
-- Selected end time cannot precede the segment start, be in the future, or overlap another session segment.
-- Write failures roll back in-memory changes for correction, undo, and auto-stop confirmation.
-- Undo remains available even when the corrected session is no longer the latest by end timestamp.
-- PWA cache: daylog-session-end-correction-stability-v178; old v177 cache ID is in the explicit legacy list.
+- App version: 182
+- Data schema v6 unchanged.
+- localStorage key daylog.data.v3 unchanged.
+- JSON backup structure unchanged.
+- PWA cache daylog-final-stable-maintenance-editor-v182.
+- v181 cache explicitly retired by the new Service Worker.
+- Existing session/segment, label/sub-label, routine, and settings structures are unchanged.
+- Standalone HTML and PWA DAYLOG/index.html are byte-identical.
+
+Large-record verification
+- 5,000 sessions: 23/23 browser checks.
+- 20,000 sessions: 23/23 browser checks.
+- 100,000 synthetic sessions: load, summary, editor open, bounded 50-row render, 2,000-page count, and global ID lookup passed in the memory-backed test harness.
+- Desktop and mobile maintenance editor regression: 28/28 each.
+
+Limits
+- 100,000 is the normalizer cap, not a promise of 100,000-session persistent storage. Actual localStorage quota depends on browser/device/origin; the 100,000 test used in-memory test storage and does not certify durable capacity.
+- Large datasets make synchronous localStorage JSON parsing/stringifying more expensive. A future IndexedDB migration would be required for substantially larger sustained datasets.
+- Physical iOS Safari / installed-PWA and assistive-technology testing remain outstanding.

@@ -1,24 +1,25 @@
-DAYLOG v178 — 検証結果
+DAYLOG v182 — Final Test Results
 
-## 操作テスト（Chromium）
-- 計測中セッションを30分前で終了し、status／endedAt／segments.endAtの同期を確認。
-- 直前の取り消しで計測中状態と未終了区間が復元することを確認。
-- 完了済み直近セッションの時刻修正と、任意日時入力を確認。
-- 自動終了後の確認操作を同じ折りたたみ内で確認。
-- 他セッションと重なる時刻の候補が無効化されることを確認。
-- 保存失敗（QuotaExceededError）時に、修正と取り消しがロールバックされることを確認。
-- 修正対象が編集後に最新でなくなっても、取り消しボタンが利用できることを確認。
-- 一時停止中は入力とクイック操作を無効化。
-- 320／360／375／390／430／768／1024pxで横はみ出しなし。
-- UI操作時のJavaScript実行時エラー0件。
+A. High-volume maintenance browser tests
+- 5,000 completed sessions: 23/23 PASS.
+- 20,000 completed sessions: 23/23 PASS.
+- 100,000 synthetic completed sessions (schema cap): loaded; 50-row initial render; 2,000 pages; global record-ID lookup passed; page errors 0.
+- At 100k synthetic sessions: test-harness load 20.63 s, editor open 1.92 s. Memory-backed test storage was used.
 
-## 静的検査・PWA
-- インラインJavaScriptとService WorkerのNode構文検査。
-- CSSパース、HTML ID重複、label／ARIA参照の検査。
-- application-version v178、data format v6を確認。
-- ZIP全20ファイルのCRC、Manifestアセット、HTML単体版との一致を確認。
-- キャッシュ名をv178へ更新し、v177の旧キャッシュを明示的に許可リストへ追加。
+B. Maintenance editor regression
+- Desktop: 28/28 PASS.
+- Mobile: 28/28 PASS.
+- Hidden-code entry, wrong-code rejection, editor screen isolation, dynamic label/sub-label controls, start/end editing, segment pause preservation, overlap rejection, storage-failure rollback, undo, return to app, and responsive widths.
 
-## 未実施
-- 実機iPhone／iPad Safari、インストール済みPWAの実機オフライン確認。
-- スクリーンリーダーを使った当事者テスト。
+C. Package / static checks
+- Inline JS / Service Worker syntax: PASS.
+- CSS parse: PASS.
+- Duplicate IDs / unresolved label and ARIA refs: none.
+- Manifest icons and Service Worker app-shell assets: all present.
+- PWA archive: 20 files, CRC PASS.
+- Standalone HTML and PWA index: byte-identical.
+
+Not verified on physical hardware
+- iPhone/iPad Safari or installed PWA offline launch.
+- Persistent localStorage quota at 100,000 sessions. 100k stress data was kept in the memory-backed test adapter, so this is not a durability/quota certification.
+- Screen-reader and assistive-technology user testing.
