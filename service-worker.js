@@ -1,8 +1,17 @@
-const CACHE_NAME = 'daylog-final-stable-maintenance-editor-v182';
+const CACHE_NAME = 'daylog-maintenance-record-list-stability-v191';
 const CACHE_PREFIX = 'daylog-complete-';
 // Older DAYLOG builds used different names. Delete only these known cache IDs;
 // Cache Storage is origin-wide, so a broad 'daylog-' prefix could affect another app.
 const LEGACY_DAYLOG_CACHES = new Set([
+  'daylog-maintenance-record-list-date-groups-v190',
+  'daylog-maintenance-entry-button-scrolls-with-document-v189',
+  'daylog-maintenance-session-selection-scroll-preserved-v188',
+  'daylog-maintenance-pane-animation-setting-v187',
+  'daylog-maintenance-mobile-tabs-flow-animation-v186',
+  'daylog-maintenance-entry-ios-header-clearance-v185',
+  'daylog-maintenance-mobile-swipe-two-pane-v184',
+  'daylog-ios-maintenance-header-safe-offset-v183',
+  'daylog-final-stable-maintenance-editor-v182',
   'daylog-many-record-maintenance-browser-v181',
   'daylog-hidden-data-editor-v180',
   'daylog-daily-task-pending-visibility-v175',

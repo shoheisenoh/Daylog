@@ -1,8 +1,8 @@
-<!-- DAYLOG v182: final stable release; hidden maintenance editor and high-volume browser. -->
+<!-- DAYLOG v191: stable date-grouped maintenance session list. -->
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta name="application-version" content="182">
+  <meta name="application-version" content="191">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f1eb">
@@ -1497,15 +1497,32 @@
   }
 
 
-  /* v180: hidden indexed maintenance entry + isolated local data editor. */
+  /* v180/v189: hidden indexed maintenance entry + isolated local data editor.
+     Keep the entry control document-anchored so it scrolls away with the page, rather than following the viewport. */
   .app-shell[hidden] { display:none !important; }
   .maintenance-entry-button {
-    position:fixed; z-index:1180; top:calc(env(safe-area-inset-top) + 10px); right:14px;
+    position:absolute; z-index:1180; top:calc(env(safe-area-inset-top) + 10px); right:14px;
     min-height:38px; padding:0 14px; border:1px solid color-mix(in srgb,var(--accent-strong) 42%,var(--line));
     border-radius:999px; background:var(--surface); color:var(--accent-strong); box-shadow:var(--shadow);
     font:inherit; font-size:11px; font-weight:800; letter-spacing:.02em;
   }
   .maintenance-entry-button[hidden] { display:none !important; }
+  /* v189: Keep the document-anchored maintenance-entry button below the iOS Home Screen PWA top blur.
+     It scrolls with the document; retain the historical v156-v157 top clearance without viewport following. */
+  @media (any-pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .maintenance-entry-button {
+        top: calc(28px + max(16px, env(safe-area-inset-top, 0px)));
+      }
+    }
+  }
+  @media (any-pointer: coarse) and (max-width: 650px) {
+    @supports (-webkit-touch-callout: none) {
+      .maintenance-entry-button {
+        top: calc(18px + max(16px, env(safe-area-inset-top, 0px)));
+      }
+    }
+  }
   .maintenance-search-overlay { position:fixed; inset:0; z-index:1190; display:grid; place-items:center; padding:18px; background:rgba(30,27,24,.42); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
   .maintenance-search-overlay[hidden] { display:none !important; }
   .maintenance-search-panel { width:min(360px,100%); padding:16px; border:1px solid var(--line); border-radius:15px; background:var(--surface); color:var(--ink); box-shadow:var(--shadow); }
@@ -1542,11 +1559,19 @@
   .maintenance-filter { box-sizing:border-box; width:100%; min-height:42px; padding:0 11px; border:1px solid var(--line); border-radius:9px; outline:none; background:var(--bg); color:var(--ink); font:inherit; font-size:12px; }
   .maintenance-filter:focus-visible, .maintenance-field input:focus-visible, .maintenance-field select:focus-visible { outline:2px solid var(--accent-strong); outline-offset:2px; }
   .maintenance-record-list { display:grid; gap:0; max-height:min(66vh,720px); overflow:auto; overscroll-behavior:contain; }
+  .maintenance-date-group { display:grid; gap:0; min-width:0; }
+  .maintenance-date-group + .maintenance-date-group { border-top:1px solid var(--line); }
+  .maintenance-date-heading { display:flex; align-items:center; gap:9px; min-width:0; padding:10px 12px 7px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.015em; }
+  .maintenance-date-heading::before, .maintenance-date-heading::after { content:""; flex:1 1 auto; min-width:12px; height:1px; background:var(--line); }
+  .maintenance-date-heading-label { flex:0 0 auto; }
+  .maintenance-date-heading-count { flex:0 0 auto; color:var(--muted); font-size:8px; font-weight:700; letter-spacing:0; }
   .maintenance-record-item { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:9px; width:100%; min-width:0; padding:11px 12px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--ink); text-align:left; font:inherit; }
-  .maintenance-record-item:last-child { border-bottom:0; }
+  .maintenance-date-group .maintenance-record-item:last-child { border-bottom:0; }
   .maintenance-record-item[aria-pressed="true"] { background:var(--accent-soft); box-shadow:inset 3px 0 var(--accent-strong); }
   .maintenance-record-main { display:grid; gap:4px; min-width:0; }
-  .maintenance-record-name { overflow:hidden; color:var(--ink); font-size:11px; font-weight:780; text-overflow:ellipsis; white-space:nowrap; }
+  .maintenance-record-titleline { display:flex; align-items:center; gap:6px; min-width:0; }
+  .maintenance-record-name { min-width:0; overflow:hidden; color:var(--ink); font-size:11px; font-weight:780; text-overflow:ellipsis; white-space:nowrap; }
+  .maintenance-record-date-crossing { flex:0 0 auto; padding:2px 5px; border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line)); border-radius:5px; background:var(--accent-soft); color:var(--muted); font-size:8px; font-weight:750; line-height:1.25; white-space:nowrap; }
   .maintenance-record-meta { color:var(--muted); font-size:9px; line-height:1.45; overflow-wrap:anywhere; }
   .maintenance-record-duration { color:var(--accent-strong); font-size:10px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .maintenance-list-empty { padding:22px 12px; color:var(--muted); font-size:11px; text-align:center; }
@@ -1595,8 +1620,101 @@
     .maintenance-page-actions { grid-column:2; grid-row:2; }
   }
 
-  @media (max-width:760px) { .maintenance-layout { grid-template-columns:minmax(0,1fr); } .maintenance-record-list { max-height:42vh; } }
+  /* v184: mobile-only two-pane editor navigation. Desktop keeps the original side-by-side layout. */
+  .maintenance-mobile-tabs { display:none; }
+  .maintenance-mobile-viewport { width:100%; min-width:0; }
+  @media (max-width:760px) {
+    .maintenance-mobile-tabs {
+      /* Keep the switcher in normal document flow: it scrolls away with the page. */
+      position:static; top:auto; z-index:auto;
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+      padding:7px; margin:0 0 9px;
+      border:1px solid var(--line); border-radius:12px;
+      background:var(--surface); box-shadow:0 3px 12px rgba(35,27,21,.045);
+    }
+    .maintenance-mobile-tab {
+      display:flex; align-items:center; justify-content:center; gap:7px;
+      min-width:0; min-height:42px; padding:7px 9px;
+      border:1px solid transparent; border-radius:9px;
+      background:transparent; color:var(--muted); font:inherit;
+      font-size:11px; font-weight:780; white-space:nowrap;
+      transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .maintenance-mobile-tab small {
+      max-width:42%; overflow:hidden; text-overflow:ellipsis;
+      color:inherit; font-size:9px; font-weight:650; opacity:.82;
+    }
+    .maintenance-mobile-tab.is-active {
+      border-color:color-mix(in srgb,var(--accent-strong) 40%,var(--line));
+      background:var(--accent-soft); color:var(--accent-strong);
+      box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-strong) 12%,transparent);
+    }
+    .maintenance-mobile-tab:disabled { opacity:.46; cursor:not-allowed; }
+    .maintenance-mobile-viewport { overflow:hidden; border-radius:14px; touch-action:pan-y; }
+    .maintenance-layout {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+      align-items:start; gap:0; width:200%;
+      transform:translate3d(0,0,0);
+      transition:transform .32s cubic-bezier(.22,.72,.25,1);
+      will-change:transform;
+    }
+    .maintenance-layout[data-active-pane="edit"] { transform:translate3d(-50%,0,0); }
+    /* A short directional fade makes the destination pane clear without delaying interaction. */
+    .maintenance-layout[data-active-pane="edit"] #maintenanceEditPanel {
+      animation:maintenance-pane-enter-from-right .32s cubic-bezier(.22,.72,.25,1) both;
+    }
+    .maintenance-layout[data-active-pane="list"] #maintenanceListPanel {
+      animation:maintenance-pane-enter-from-left .32s cubic-bezier(.22,.72,.25,1) both;
+    }
+    @keyframes maintenance-pane-enter-from-right {
+      from { opacity:.76; transform:translate3d(14px,0,0); }
+      to { opacity:1; transform:translate3d(0,0,0); }
+    }
+    @keyframes maintenance-pane-enter-from-left {
+      from { opacity:.76; transform:translate3d(-14px,0,0); }
+      to { opacity:1; transform:translate3d(0,0,0); }
+    }
+    .maintenance-layout > .maintenance-panel { width:100%; min-width:0; }
+    .maintenance-layout > .maintenance-panel + .maintenance-panel { margin-left:0; }
+    .maintenance-record-list { max-height:min(52vh,560px); }
+    .maintenance-mobile-tabs:focus-within { scroll-margin-top:12px; }
+  }
+  @media (max-width:390px) {
+    .maintenance-mobile-tabs { gap:4px; padding:5px; }
+    .maintenance-mobile-tab { min-height:40px; gap:5px; padding-inline:5px; font-size:10px; }
+    .maintenance-mobile-tab small { font-size:8px; }
+  }
+  /* This app preference controls only the maintenance pane transitions and
+     intentionally overrides the OS reduced-motion media query when enabled. */
+  html.maintenance-pane-motion-disabled .maintenance-layout { transition:none !important; }
+  html.maintenance-pane-motion-disabled .maintenance-layout[data-active-pane="edit"] #maintenanceEditPanel,
+  html.maintenance-pane-motion-disabled .maintenance-layout[data-active-pane="list"] #maintenanceListPanel { animation:none !important; }
+  html.maintenance-pane-motion-disabled .maintenance-mobile-tab { transition:none !important; }
+
+  @media (max-width:760px) { .maintenance-record-list { max-height:42vh; } }
   @media (max-width:390px) { .maintenance-screen { padding-left:10px; padding-right:10px; } .maintenance-header { align-items:flex-start; } .maintenance-title { font-size:18px; } .maintenance-close { padding-inline:9px; font-size:10px; } .maintenance-summary { gap:6px; } .maintenance-stat { padding:9px 7px; } .maintenance-stat strong { font-size:16px; } }
+
+  /* v183: Match the proven iOS PWA header-clearance offset used by the main app (v156/v157).
+     The maintenance screen is a separate fixed scrolling surface, so its whole content flow
+     receives the same top clearance. Only padding-top is overridden: horizontal and bottom
+     safe-area spacing, fixed backdrop, and internal scroll behavior remain unchanged. */
+  @media (any-pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      .maintenance-screen {
+        padding-top: calc(28px + max(16px, env(safe-area-inset-top, 0px)));
+        scroll-padding-top: calc(28px + max(16px, env(safe-area-inset-top, 0px)));
+      }
+    }
+  }
+  @media (any-pointer: coarse) and (max-width:650px) {
+    @supports (-webkit-touch-callout: none) {
+      .maintenance-screen {
+        padding-top: calc(18px + max(16px, env(safe-area-inset-top, 0px)));
+        scroll-padding-top: calc(18px + max(16px, env(safe-area-inset-top, 0px)));
+      }
+    }
+  }
 
 </style>
 </head>
@@ -1899,6 +2017,13 @@
                 </label>
                 <span class="visually-hidden" id="patternlessDisplayHelp">画面全体の塗り模様表示を切り替えます。オンでは塗り模様を省略し、色と形状記号を維持します。</span>
               </div>
+              <h3 class="setting-group-title" style="margin-top:20px">編集画面</h3>
+              <div class="ambient-settings">
+                <label class="ambient-toggle-row" for="maintenancePaneAnimationEnabled">
+                  <span class="ambient-toggle-copy"><strong>画面切替アニメーション</strong><small>編集画面の「一覧／記録」を切り替えるときにスライド・フェードを再生します。オンではOSの「視差効果を減らす」などの設定にかかわらず再生し、オフでは停止します。</small></span>
+                  <span class="ambient-switch"><input id="maintenancePaneAnimationEnabled" type="checkbox" checked><span class="ambient-switch-track" aria-hidden="true"></span></span>
+                </label>
+              </div>
               <h3 class="setting-group-title" style="margin-top:20px">タイマー背景</h3>
               <div class="ambient-settings">
                 <label class="ambient-toggle-row" for="ambientEnabled">
@@ -2141,9 +2266,18 @@
         <div class="maintenance-stat"><span>登録ラベル</span><strong id="maintenanceLabelCount">0</strong></div>
         <div class="maintenance-stat"><span>編集対象</span><strong id="maintenanceEditableCount">0</strong></div>
       </section>
-      <div class="maintenance-layout">
-        <section class="maintenance-panel" aria-labelledby="maintenanceListTitle">
-          <div class="maintenance-panel-head"><strong id="maintenanceListTitle">セッション一覧</strong><small id="maintenanceListCount">0件</small></div>
+      <nav class="maintenance-mobile-tabs" id="maintenanceMobileTabs" role="tablist" aria-label="データ編集画面の切り替え">
+        <button class="maintenance-mobile-tab is-active" id="maintenanceListTab" type="button" role="tab" aria-selected="true" aria-controls="maintenanceListPanel" data-pane="list">
+          <span>記録一覧</span><small id="maintenanceMobileListCount">—</small>
+        </button>
+        <button class="maintenance-mobile-tab" id="maintenanceEditTab" type="button" role="tab" aria-selected="false" aria-controls="maintenanceEditPanel" data-pane="edit" disabled>
+          <span>選択した記録</span><small id="maintenanceMobileEditState">未選択</small>
+        </button>
+      </nav>
+      <div class="maintenance-mobile-viewport" id="maintenanceMobileViewport">
+      <div class="maintenance-layout" id="maintenanceLayout" data-active-pane="list">
+        <section class="maintenance-panel" id="maintenanceListPanel" aria-labelledby="maintenanceListTab maintenanceListTitle" role="tabpanel">
+          <div class="maintenance-panel-head"><strong id="maintenanceListTitle" tabindex="-1">セッション一覧</strong><small id="maintenanceListCount">0件</small></div>
           <div class="maintenance-list-tools">
             <input class="maintenance-filter" id="maintenanceFilter" type="search" autocomplete="off" placeholder="ラベル・日付・時刻・記録IDで検索" aria-label="セッションを検索">
             <div class="maintenance-filter-grid">
@@ -2165,8 +2299,8 @@
             <div class="maintenance-page-actions"><button class="maintenance-page-btn" id="maintenancePrevPage" type="button" disabled>前へ</button><button class="maintenance-page-btn" id="maintenanceNextPage" type="button" disabled>次へ</button></div>
           </div>
         </section>
-        <section class="maintenance-panel" aria-labelledby="maintenanceEditTitle">
-          <div class="maintenance-panel-head"><strong id="maintenanceEditTitle">選択した記録</strong><small id="maintenanceEditStatus">未選択</small></div>
+        <section class="maintenance-panel" id="maintenanceEditPanel" aria-labelledby="maintenanceEditTab maintenanceEditTitle" role="tabpanel">
+          <div class="maintenance-panel-head"><strong id="maintenanceEditTitle" tabindex="-1">選択した記録</strong><small id="maintenanceEditStatus">未選択</small></div>
           <div class="maintenance-edit-body">
             <div class="maintenance-edit-empty" id="maintenanceEditEmpty">左の一覧からセッションを選択してください。<br>開始・終了日時やラベルを編集できます。</div>
             <form id="maintenanceEditForm" hidden autocomplete="off">
@@ -2194,6 +2328,7 @@
             </form>
           </div>
         </section>
+      </div>
       </div>
     </div>
   </main>
@@ -2659,7 +2794,8 @@
       ambientEnabled: value?.ambientEnabled !== false,
       ambientStrength,
       ambientFollowLabel: value?.ambientFollowLabel !== false,
-      patternlessDisplay: typeof value?.patternlessDisplay === 'boolean' ? value.patternlessDisplay : (getLegacyPatternlessDisplayValue() ?? true)
+      patternlessDisplay: typeof value?.patternlessDisplay === 'boolean' ? value.patternlessDisplay : (getLegacyPatternlessDisplayValue() ?? true),
+      maintenancePaneAnimationEnabled: value?.maintenancePaneAnimationEnabled !== false
     };
   };
   const MAX_ROUTINE_ITEMS = 60;
@@ -3233,7 +3369,7 @@
       if(!['off','duration','time'].includes(auto.mode)||!Number.isInteger(auto.durationMinutes)||auto.durationMinutes<1||auto.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(auto.time||''))||!isValidDateKeyForPicker(auto.date??'')) return false;
     }
     const settings=value.settings;
-    if(!['light','dark','system'].includes(settings.theme)||typeof settings.selectedLabelId!=='string'||typeof settings.selectedSubLabelId!=='string'||!['default','custom'].includes(settings.autoStopScope)||!isPlainObject(settings.autoStopOverride)||typeof settings.ambientEnabled!=='boolean'||!['subtle','balanced','rich'].includes(settings.ambientStrength)||typeof settings.ambientFollowLabel!=='boolean'||typeof settings.patternlessDisplay!=='boolean') return false;
+    if(!['light','dark','system'].includes(settings.theme)||typeof settings.selectedLabelId!=='string'||typeof settings.selectedSubLabelId!=='string'||!['default','custom'].includes(settings.autoStopScope)||!isPlainObject(settings.autoStopOverride)||typeof settings.ambientEnabled!=='boolean'||!['subtle','balanced','rich'].includes(settings.ambientStrength)||typeof settings.ambientFollowLabel!=='boolean'||typeof settings.patternlessDisplay!=='boolean'||(settings.maintenancePaneAnimationEnabled!==undefined&&typeof settings.maintenancePaneAnimationEnabled!=='boolean')) return false;
     if(!['off','duration','time'].includes(settings.autoStopOverride.mode)||!Number.isInteger(settings.autoStopOverride.durationMinutes)||settings.autoStopOverride.durationMinutes<1||settings.autoStopOverride.durationMinutes>10080||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings.autoStopOverride.time||''))||!isValidDateKeyForPicker(settings.autoStopOverride.date??'')) return false;
     if(!labelIds.has(settings.selectedLabelId)) return false;
     const selectedLabel=value.labels.find(label=>label.id===settings.selectedLabelId);
@@ -3303,6 +3439,8 @@
       }
       try {
         if(isCanonicalV6Snapshot(parsed)) {
+          // v6 snapshots created before v187 simply inherit the enabled default.
+          if(typeof parsed.settings.maintenancePaneAnimationEnabled!=='boolean') parsed.settings.maintenancePaneAnimationEnabled=true;
           startupMigrationPending = false;
           return parsed;
         }
@@ -6236,7 +6374,14 @@
       finishLoading(loadingToken);
     }
   }
+  function applyMaintenancePaneAnimationSetting() {
+    const enabled=data.settings?.maintenancePaneAnimationEnabled!==false;
+    const control=$('maintenancePaneAnimationEnabled');
+    if(control) control.checked=enabled;
+    document.documentElement.classList.toggle('maintenance-pane-motion-disabled',!enabled);
+  }
   function applyTheme() {
+    applyMaintenancePaneAnimationSetting();
     const choice=data.settings.theme||'light';
     const dark=choice==='dark'||(choice==='system'&&window.matchMedia?.('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme=dark?'dark':'light';$('themeSelect').value=choice;syncCustomSelect($('themeSelect'));
@@ -7451,6 +7596,15 @@
   $('addLabelBtn').addEventListener('click',()=>{if(data.labels.length>=12)return;const newLabelId=makeId();const label={id:newLabelId,name:`新しいラベル${data.labels.length}`,color:chooseNextLabelPaletteColor(data.labels,newLabelId),markerIndex:firstAvailableLabelMarkerIndex(data.labels),subLabels:[],autoStopDefault:{mode:'off',durationMinutes:60,time:'18:00'}};data.labels.push(label);selectedLabelId=label.id;selectedSubLabelId='';save();renderAll();showToast('ラベルを追加しました');});
   $('themeSelect').addEventListener('change',e=>{data.settings.theme=e.target.value;save();renderAll();});
   initializeRoutineTimeWheels();
+  $('maintenancePaneAnimationEnabled').addEventListener('change',event=>{
+    const previous=data.settings.maintenancePaneAnimationEnabled!==false;
+    data.settings.maintenancePaneAnimationEnabled=event.target.checked;
+    applyMaintenancePaneAnimationSetting();
+    if(!save()) {
+      data.settings.maintenancePaneAnimationEnabled=previous;
+      applyMaintenancePaneAnimationSetting();
+    }
+  });
   $('ambientEnabled').addEventListener('change',e=>{data.settings.ambientEnabled=e.target.checked;save();renderTimer();});
   $('ambientStrength').addEventListener('change',e=>{data.settings.ambientStrength=['subtle','balanced','rich'].includes(e.target.value)?e.target.value:'subtle';save();renderTimer();});
   $('ambientFollowLabel').addEventListener('change',e=>{data.settings.ambientFollowLabel=e.target.checked;save();renderTimer();});
@@ -7911,12 +8065,35 @@
   let maintenanceListPage = 1;
   let maintenancePageSize = 50;
   let maintenanceUndoSnapshot = null;
+  let maintenanceMobilePane = 'list';
+  let maintenanceDraftBaseline = '';
+  let maintenanceSwipeStart = null;
   let maintenanceRecordsCacheData = null;
   let maintenanceRecordsCache = [];
   let maintenanceSortedCache = new Map();
   const maintenanceDateTimeFormatter = new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const maintenanceDateHeadingFormatter = new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
   const maintenanceFmtDateTime = stamp => maintenanceDateTimeFormatter.format(new Date(stamp));
+  const maintenanceDateKey = stamp => todayKey(new Date(stamp));
   const maintenanceSessionDuration = session => (session.segments || []).reduce((sum,part)=>sum+Math.max(0,(Number(part.endAt)||0)-(Number(part.startAt)||0)),0);
+  function maintenanceCompareRecords(a,b,sortKey) {
+    // 日付グループを先に並べ、選択中の並び順は同じ開始日内に適用する。
+    // 長さ順・短さ順でも日付グループ自体は新しい日付から表示する。
+    // すべての比較でIDまで比較し、同条件の記録も常に同じ順序で並べる。
+    if(a.dateKey!==b.dateKey) {
+      const dayOrder=a.dateKey<b.dateKey?-1:1;
+      return sortKey==='oldest'?dayOrder:-dayOrder;
+    }
+    const compareId=()=>{
+      const aId=String(a.session?.id??'');
+      const bId=String(b.session?.id??'');
+      return aId<bId?-1:aId>bId?1:0;
+    };
+    if(sortKey==='oldest') return (a.endAt-b.endAt) || (a.startAt-b.startAt) || compareId();
+    if(sortKey==='longest') return (b.duration-a.duration) || (b.endAt-a.endAt) || (b.startAt-a.startAt) || compareId();
+    if(sortKey==='shortest') return (a.duration-b.duration) || (b.endAt-a.endAt) || (b.startAt-a.startAt) || compareId();
+    return (b.endAt-a.endAt) || (b.startAt-a.startAt) || compareId();
+  }
   function invalidateMaintenanceRecordCache() { maintenanceRecordsCacheData=null; maintenanceRecordsCache=[]; maintenanceSortedCache=new Map(); }
   function maintenanceCompletedSessions(sortKey='newest') {
     if(maintenanceRecordsCacheData!==data) {
@@ -7924,20 +8101,16 @@
       maintenanceRecordsCache=data.sessions.filter(session=>session.status==='done' && Array.isArray(session.segments) && session.segments.length).map(session=>{
         const startAt=Number(session.segments?.[0]?.startAt)||Number(session.createdAt)||0;
         const endAt=getSessionEndStamp(session);
-        const date=todayKey(new Date(startAt));
-        const searchText=[session.labelName,session.subLabelName,date,maintenanceFmtDateTime(startAt),maintenanceFmtDateTime(endAt),session.id].join(' ').toLocaleLowerCase('ja-JP');
-        return {session,startAt,endAt,duration:maintenanceSessionDuration(session),searchText};
+        const dateKey=maintenanceDateKey(startAt);
+        const endDateKey=maintenanceDateKey(endAt);
+        const searchText=[session.labelName,session.subLabelName,dateKey,maintenanceFmtDateTime(startAt),maintenanceFmtDateTime(endAt),session.id].join(' ').toLocaleLowerCase('ja-JP');
+        return {session,startAt,endAt,dateKey,endDateKey,crossesDate:dateKey!==endDateKey,duration:maintenanceSessionDuration(session),searchText};
       });
       maintenanceSortedCache=new Map();
     }
     if(!maintenanceSortedCache.has(sortKey)) {
       const records=maintenanceRecordsCache.slice();
-      records.sort((a,b)=>{
-        if(sortKey==='oldest') return a.endAt-b.endAt;
-        if(sortKey==='longest') return (b.duration-a.duration) || (b.endAt-a.endAt);
-        if(sortKey==='shortest') return (a.duration-b.duration) || (b.endAt-a.endAt);
-        return b.endAt-a.endAt;
-      });
+      records.sort((a,b)=>maintenanceCompareRecords(a,b,sortKey));
       maintenanceSortedCache.set(sortKey,records);
     }
     return maintenanceSortedCache.get(sortKey);
@@ -8002,6 +8175,76 @@
     }
     return {from:-Infinity,to:Infinity,label:'全期間'};
   }
+  function maintenanceDraftSignature() {
+    if(!maintenanceSelectedSessionId || $('maintenanceEditForm').hidden) return '';
+    return JSON.stringify([
+      maintenanceSelectedSessionId,
+      $('maintenanceLabelSelect').value,
+      $('maintenanceSubLabelSelect').value,
+      $('maintenanceStartAt').value,
+      $('maintenanceEndAt').value
+    ]);
+  }
+  function maintenanceDraftIsDirty() {
+    return !!maintenanceDraftBaseline && maintenanceDraftSignature()!==maintenanceDraftBaseline;
+  }
+  function updateMaintenanceDraftIndicator() {
+    const dirty=maintenanceDraftIsDirty();
+    const editTab=$('maintenanceEditTab');
+    if(editTab) {
+      editTab.disabled=!maintenanceSelectedSessionId;
+      $('maintenanceMobileEditState').textContent=dirty?'未保存':(maintenanceSelectedSessionId?'選択済み':'未選択');
+      editTab.classList.toggle('has-draft',dirty);
+    }
+    if(maintenanceSelectedSessionId) $('maintenanceEditStatus').textContent=dirty?'未保存の変更':'編集中';
+    return dirty;
+  }
+  function setMaintenanceMobilePane(pane, options={}) {
+    const next=pane==='edit'?'edit':'list';
+    if(next==='edit'&&!maintenanceSelectedSessionId) return false;
+    if(next!==maintenanceMobilePane) {
+      activeDaylogCalendar?.close();
+      document.querySelectorAll('.daylog-time-picker').forEach(picker=>{
+        const panel=picker.querySelector('.routine-time-picker-panel');
+        if(panel)panel.hidden=true;
+        picker.classList.remove('is-open');
+        picker.querySelector('.routine-time-picker-trigger')?.setAttribute('aria-expanded','false');
+      });
+    }
+    maintenanceMobilePane=next;
+    const layout=$('maintenanceLayout');
+    layout.dataset.activePane=next;
+    const isMobile=window.matchMedia('(max-width: 760px)').matches;
+    const listPanel=$('maintenanceListPanel');
+    const editPanel=$('maintenanceEditPanel');
+    for(const [panel,hidden] of [[listPanel,isMobile&&next!=='list'],[editPanel,isMobile&&next!=='edit']]) {
+      if(isMobile) {
+        panel.setAttribute('aria-hidden',String(hidden));
+        if(hidden) panel.setAttribute('inert',''); else panel.removeAttribute('inert');
+      } else {
+        panel.removeAttribute('aria-hidden'); panel.removeAttribute('inert');
+      }
+    }
+    $('maintenanceListTab').classList.toggle('is-active',next==='list');
+    $('maintenanceEditTab').classList.toggle('is-active',next==='edit');
+    $('maintenanceListTab').setAttribute('aria-selected',String(next==='list'));
+    $('maintenanceEditTab').setAttribute('aria-selected',String(next==='edit'));
+    $('maintenanceListTab').tabIndex=next==='list'?0:-1;
+    $('maintenanceEditTab').tabIndex=next==='edit'?0:-1;
+    // Pane switches preserve the maintenance screen's current scroll position.
+    if(options.focusPanel && isMobile) {
+      requestAnimationFrame(()=>(next==='edit' ? $('maintenanceEditTitle') : $('maintenanceListTitle')).focus({preventScroll:true}));
+    }
+    return true;
+  }
+  async function confirmMaintenanceDiscardForReplacement() {
+    if(!maintenanceDraftIsDirty()) return true;
+    return await showConfirmDialog(
+      '保存されていない編集内容があります。別の記録を開くと、現在の未保存変更は破棄されます。続けますか？',
+      '未保存の変更を破棄しますか？',
+      '破棄して切り替える'
+    );
+  }
   function populateMaintenanceFilterLabels() {
     const select=$('maintenanceLabelFilter');
     const current=select.value;
@@ -8016,6 +8259,7 @@
   function maintenanceResetPage() { maintenanceListPage=1; }
   function renderMaintenanceList() {
     const host=$('maintenanceRecordList');
+    const retainedScrollTop=host.scrollTop;
     const query=$('maintenanceFilter').value.trim().toLocaleLowerCase('ja-JP');
     const labelId=$('maintenanceLabelFilter').value;
     const bounds=maintenanceGetDateBounds();
@@ -8030,6 +8274,8 @@
       filtered.push(entry);
     }
     const total=filtered.length;
+    const filteredDateCounts=new Map();
+    for(const entry of filtered) filteredDateCounts.set(entry.dateKey,(filteredDateCounts.get(entry.dateKey)||0)+1);
     const pageCount=Math.max(1,Math.ceil(total/maintenancePageSize));
     maintenanceListPage=Math.min(Math.max(1,maintenanceListPage),pageCount);
     const startIndex=(maintenanceListPage-1)*maintenancePageSize;
@@ -8045,25 +8291,48 @@
     if(!total) {
       const empty=document.createElement('div');empty.className='maintenance-list-empty';
       empty.textContent=all.length?'検索・絞り込み条件に一致する記録はありません。':'完了済みの記録はありません。';host.appendChild(empty);
+      host.scrollTop=retainedScrollTop;
+      $('maintenanceMobileListCount').textContent='0件';
+      updateMaintenanceDraftIndicator();
       return;
     }
+    let currentDateKey='';
+    let currentDateGroup=null;
     for(const entry of visible) {
       const session=entry.session;
+      if(entry.dateKey!==currentDateKey) {
+        currentDateKey=entry.dateKey;
+        currentDateGroup=document.createElement('section');
+        currentDateGroup.className='maintenance-date-group';
+        currentDateGroup.dataset.date=currentDateKey;
+        const heading=document.createElement('div');heading.className='maintenance-date-heading';heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');
+        const headingLabel=document.createElement('span');headingLabel.className='maintenance-date-heading-label';
+        headingLabel.textContent=maintenanceDateHeadingFormatter.format(new Date(entry.startAt));
+        const headingCount=document.createElement('span');headingCount.className='maintenance-date-heading-count';headingCount.textContent=`${(filteredDateCounts.get(currentDateKey)||0).toLocaleString('ja-JP')}件`;
+        heading.append(headingLabel,headingCount);
+        currentDateGroup.appendChild(heading);host.appendChild(currentDateGroup);
+      }
       const row=document.createElement('button');row.type='button';row.className='maintenance-record-item';
       row.dataset.sessionId=session.id;row.setAttribute('aria-pressed',String(session.id===maintenanceSelectedSessionId));
       const main=document.createElement('span');main.className='maintenance-record-main';
+      const titleLine=document.createElement('span');titleLine.className='maintenance-record-titleline';
       const name=document.createElement('span');name.className='maintenance-record-name';
       name.textContent=labelPath(session.labelName,session.subLabelName);
+      titleLine.appendChild(name);
+      if(entry.crossesDate) {
+        const crossing=document.createElement('span');crossing.className='maintenance-record-date-crossing';
+        crossing.textContent='日付またぎ';crossing.setAttribute('aria-label','開始日と終了日が異なるセッション');
+        titleLine.appendChild(crossing);
+      }
       const meta=document.createElement('span');meta.className='maintenance-record-meta';
-      meta.textContent=`${maintenanceFmtDateTime(session.createdAt)} — ${maintenanceFmtDateTime(getSessionEndStamp(session))} · ${session.segments.length}区間`;
-      main.append(name,meta);
+      meta.textContent=`${maintenanceFmtDateTime(entry.startAt)} — ${maintenanceFmtDateTime(entry.endAt)} · ${session.segments.length}区間`;
+      main.append(titleLine,meta);
       const duration=document.createElement('span');duration.className='maintenance-record-duration';duration.textContent=fmtDuration(entry.duration,true);
-      row.append(main,duration);host.appendChild(row);
+      row.append(main,duration);currentDateGroup.appendChild(row);
     }
-    if(maintenanceSelectedSessionId) {
-      const selectedStillMatches=filtered.some(entry=>entry.session.id===maintenanceSelectedSessionId);
-      if(!selectedStillMatches) clearMaintenanceEdit();
-    }
+    host.scrollTop=retainedScrollTop;
+    $('maintenanceMobileListCount').textContent=`${total.toLocaleString('ja-JP')}件`;
+    updateMaintenanceDraftIndicator();
   }
   function populateMaintenanceLabels(session) {
     const labelSelect=$('maintenanceLabelSelect');
@@ -8093,9 +8362,11 @@
   }
   function clearMaintenanceEdit() {
     maintenanceSelectedSessionId='';
+    maintenanceDraftBaseline='';
     $('maintenanceEditForm').hidden=true;$('maintenanceEditEmpty').hidden=false;
     $('maintenanceEditStatus').textContent='未選択';
     $('maintenanceUndoBox').hidden=true;
+    updateMaintenanceDraftIndicator();
     renderMaintenanceList();
   }
   function openMaintenanceEditor(sessionId) {
@@ -8113,20 +8384,28 @@
       ? `この記録は${session.segments.length}区間です。最初の開始時刻と最後の終了時刻を編集します。途中の${session.segments.length-1}か所の休止区間はそのまま維持されます。`
       : 'この記録は1区間です。開始日時と終了日時を編集できます。';
     $('maintenanceUndoBox').hidden=!(maintenanceUndoSnapshot&&maintenanceUndoSnapshot.sessionId===session.id);
+    maintenanceDraftBaseline=maintenanceDraftSignature();
+    updateMaintenanceDraftIndicator();
     renderMaintenanceList();
+    setMaintenanceMobilePane('edit',{focusPanel:true});
   }
   function enterMaintenanceScreen() {
     invalidateMaintenanceRecordCache();
-    maintenanceListPage=1;maintenanceSelectedSessionId='';
+    maintenanceListPage=1;maintenanceSelectedSessionId='';maintenanceDraftBaseline='';
     $('maintenanceFilter').value='';$('maintenanceLabelFilter').value='';$('maintenancePeriodFilter').value='all';
     $('maintenanceDateFrom').value='';$('maintenanceDateTo').value='';$('maintenanceSort').value='newest';maintenancePageSize=50;$('maintenancePageSize').value='50';
     $('maintenanceDateRange').hidden=true;populateMaintenanceFilterLabels();
     updateMaintenanceSummary();renderMaintenanceList();clearMaintenanceEdit();
     appShell.hidden=true;maintenanceScreen.hidden=false;
     document.body.style.overflow='hidden';
+    setMaintenanceMobilePane('list');
     requestAnimationFrame(()=>$('maintenanceFilter').focus({preventScroll:true}));
   }
-  function exitMaintenanceScreen() {
+  async function exitMaintenanceScreen() {
+    if(maintenanceDraftIsDirty()) {
+      const confirmed=await showConfirmDialog('保存されていない編集内容があります。通常画面へ戻ると変更は破棄されます。戻りますか？','未保存の変更があります','破棄して戻る');
+      if(!confirmed)return;
+    }
     activeDaylogCalendar?.close();
     maintenanceScreen.hidden=true;appShell.hidden=false;
     document.body.style.overflow='';
@@ -8162,6 +8441,39 @@
   }
   $('maintenanceEntryBtn').addEventListener('click',enterMaintenanceScreen);
   $('maintenanceCloseBtn').addEventListener('click',exitMaintenanceScreen);
+  $('maintenanceMobileTabs').addEventListener('click',event=>{
+    const tab=event.target.closest('[data-pane]');if(!tab||tab.disabled)return;
+    setMaintenanceMobilePane(tab.dataset.pane);
+  });
+  $('maintenanceMobileTabs').addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const pane=event.key==='Home'?'list':event.key==='End'?'edit':event.key==='ArrowLeft'?'list':'edit';
+    const tab=pane==='edit' ? $('maintenanceEditTab') : $('maintenanceListTab');
+    if(tab.disabled)return;
+    setMaintenanceMobilePane(pane);tab.focus({preventScroll:true});
+  });
+  ['maintenanceLabelSelect','maintenanceSubLabelSelect','maintenanceStartAt','maintenanceEndAt'].forEach(id=>{
+    $(id).addEventListener('input',updateMaintenanceDraftIndicator);
+    $(id).addEventListener('change',updateMaintenanceDraftIndicator);
+  });
+  const maintenanceViewport=$('maintenanceMobileViewport');
+  maintenanceViewport.addEventListener('pointerdown',event=>{
+    if(!window.matchMedia('(max-width: 760px)').matches || event.pointerType==='mouse' || event.isPrimary===false)return;
+    if(event.target.closest('input,textarea,select,.daylog-datetime-control,.routine-time-picker,.maintenance-mobile-tabs,.maintenance-pager,.maintenance-actions,[contenteditable="true"]'))return;
+    maintenanceSwipeStart={id:event.pointerId,x:event.clientX,y:event.clientY};
+  },{passive:true});
+  maintenanceViewport.addEventListener('pointerup',event=>{
+    const start=maintenanceSwipeStart;maintenanceSwipeStart=null;
+    if(!start||event.pointerId!==start.id||!window.matchMedia('(max-width: 760px)').matches)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    if(Math.abs(dx)<58||Math.abs(dx)<Math.abs(dy)*1.3)return;
+    if(dx<0)setMaintenanceMobilePane('edit',{focusPanel:true});
+    else setMaintenanceMobilePane('list',{focusPanel:true});
+  },{passive:true});
+  maintenanceViewport.addEventListener('pointercancel',()=>{maintenanceSwipeStart=null;},{passive:true});
+  const maintenanceMobileQuery=window.matchMedia('(max-width: 760px)');
+  maintenanceMobileQuery.addEventListener?.('change',()=>setMaintenanceMobilePane(maintenanceMobilePane));
   $('maintenanceFilter').addEventListener('input',()=>{maintenanceResetPage();renderMaintenanceList();});
   $('maintenanceLabelFilter').addEventListener('change',()=>{maintenanceResetPage();renderMaintenanceList();});
   $('maintenanceSort').addEventListener('change',()=>{maintenanceResetPage();renderMaintenanceList();});
@@ -8180,10 +8492,14 @@
   $('maintenancePageSize').addEventListener('change',()=>{maintenancePageSize=Math.max(25,Math.min(200,Number($('maintenancePageSize').value)||50));maintenanceResetPage();renderMaintenanceList();});
   $('maintenancePrevPage').addEventListener('click',()=>{maintenanceListPage=Math.max(1,maintenanceListPage-1);renderMaintenanceList();});
   $('maintenanceNextPage').addEventListener('click',()=>{maintenanceListPage++;renderMaintenanceList();});
-  $('maintenanceRecordList').addEventListener('click',event=>{
-    const row=event.target.closest('[data-session-id]');if(row)openMaintenanceEditor(row.dataset.sessionId);
+  $('maintenanceRecordList').addEventListener('click',async event=>{
+    const row=event.target.closest('[data-session-id]');if(!row)return;
+    const nextId=row.dataset.sessionId;
+    if(nextId===maintenanceSelectedSessionId) { setMaintenanceMobilePane('edit',{focusPanel:true}); return; }
+    if(!await confirmMaintenanceDiscardForReplacement())return;
+    openMaintenanceEditor(nextId);
   });
-  $('maintenanceLabelSelect').addEventListener('change',()=>populateMaintenanceSubLabels());
+  $('maintenanceLabelSelect').addEventListener('change',()=>{populateMaintenanceSubLabels();updateMaintenanceDraftIndicator();});
   $('maintenanceCancelEditBtn').addEventListener('click',()=>{
     if(maintenanceSelectedSessionId)openMaintenanceEditor(maintenanceSelectedSessionId);else clearMaintenanceEdit();
   });
@@ -8225,7 +8541,11 @@
       showToast(error?.message||'保存できませんでした。変更前のデータを維持しています。');
     }
   });
-  $('maintenanceUndoBtn').addEventListener('click',()=>{
+  $('maintenanceUndoBtn').addEventListener('click',async()=>{
+    if(maintenanceDraftIsDirty()) {
+      const confirmed=await showConfirmDialog('保存されていない編集内容があります。直前の保存済み変更を取り消すと、現在の未保存変更も破棄されます。続けますか？','未保存の変更があります','破棄して元に戻す');
+      if(!confirmed)return;
+    }
     const undo=maintenanceUndoSnapshot;
     if(!undo||undo.sessionId!==maintenanceSelectedSessionId)return;
     const candidate=clone(data);const index=candidate.sessions.findIndex(item=>item.id===undo.sessionId);

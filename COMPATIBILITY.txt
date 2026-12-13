@@ -1,21 +1,11 @@
-DAYLOG v182 — Compatibility Report
+DAYLOG v191 Compatibility
 
-- App version: 182
-- Data schema v6 unchanged.
-- localStorage key daylog.data.v3 unchanged.
-- JSON backup structure unchanged.
-- PWA cache daylog-final-stable-maintenance-editor-v182.
-- v181 cache explicitly retired by the new Service Worker.
-- Existing session/segment, label/sub-label, routine, and settings structures are unchanged.
-- Standalone HTML and PWA DAYLOG/index.html are byte-identical.
-
-Large-record verification
-- 5,000 sessions: 23/23 browser checks.
-- 20,000 sessions: 23/23 browser checks.
-- 100,000 synthetic sessions: load, summary, editor open, bounded 50-row render, 2,000-page count, and global ID lookup passed in the memory-backed test harness.
-- Desktop and mobile maintenance editor regression: 28/28 each.
-
-Limits
-- 100,000 is the normalizer cap, not a promise of 100,000-session persistent storage. Actual localStorage quota depends on browser/device/origin; the 100,000 test used in-memory test storage and does not certify durable capacity.
-- Large datasets make synchronous localStorage JSON parsing/stringifying more expensive. A future IndexedDB migration would be required for substantially larger sustained datasets.
-- Physical iOS Safari / installed-PWA and assistive-technology testing remain outstanding.
+- Standalone HTML and PWA index.html are byte-identical.
+- Date grouping remains based on the local start date of each completed session.
+- Cross-midnight sessions remain in the start-date group once, with both full timestamps and the 日付またぎ marker.
+- Date filters use start timestamps; search, label filtering, selection, list scroll retention, and editor behavior are retained.
+- Pagination counts sessions only (25/50/100/200); date headings are recreated at every page boundary.
+- Sort order is deterministic: date group first, then selected within-day comparator, then start time and stable record ID as tie-breakers.
+- DATA_VERSION v6, localStorage key daylog.data.v3, recovery key and JSON backup structure unchanged. No migration.
+- PWA cache: daylog-maintenance-record-list-stability-v191; v190 and earlier known cache IDs are retired explicitly.
+- Browser runtime page navigation is blocked by the environment (ERR_BLOCKED_BY_ADMINISTRATOR); real-device iPhone verification not performed.
