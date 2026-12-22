@@ -1,7 +1,0 @@
-DAYLOG v191 — Performance Notes
-
-- Existing indexed record cache and page-bounded rendering retained. Only the current page (25/50/100/200 sessions) plus its date headings is added to the DOM.
-- Filtered date counts are accumulated in one Map pass; count calculation is O(n) over filtered records.
-- Sorting remains O(n log n). The comparator performs a constant number of date/time/duration/ID comparisons and is deterministic for ties.
-- No new timers, observers, network requests, persisted fields, or data migrations.
-- Transactional maintenance save/undo ordering is unchanged: normalize candidate, persist snapshot, then replace in-memory data and refresh derived caches/views.
