@@ -1,8 +1,8 @@
-<!-- DAYLOG v191: stable date-grouped maintenance session list. -->
+<!-- DAYLOG v194: unified time-overlap validation and guided correction UI. -->
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta name="application-version" content="191">
+  <meta name="application-version" content="194">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f1eb">
@@ -734,6 +734,26 @@
   .auto-stop-quick-btn[aria-pressed="true"] { border-color: var(--accent-strong); background: var(--accent-soft); color: var(--accent-strong); }
   .auto-stop-quick-btn:disabled { opacity: .35; cursor: not-allowed; }
   .auto-stop-quick-preview { min-height: 17px; margin: 8px 0 10px; color: var(--accent-strong); font-size: 10px; font-weight: 700; line-height: 1.5; }
+  .auto-stop-quick-preview[data-state="valid"] { color: var(--routine-done); }
+  .auto-stop-quick-preview[data-state="invalid"] { color: var(--routine-pending); }
+  .time-validation-panel { display:grid; gap:7px; min-width:0; overflow-wrap:anywhere; margin-top:9px; padding:10px 11px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); color:var(--muted); font-size:10px; line-height:1.55; }
+  .time-validation-panel[hidden] { display:none !important; }
+  .time-validation-panel[data-state="valid"] { border-color:color-mix(in srgb,var(--routine-done) 28%,var(--line)); background:var(--routine-done-bg); color:var(--routine-done); }
+  .time-validation-panel[data-state="conflict"] { border-color:color-mix(in srgb,#b45b4e 38%,var(--line)); background:color-mix(in srgb,#b45b4e 7%,var(--surface)); color:var(--ink); }
+  .time-validation-panel[data-state="invalid"], .time-validation-panel[data-state="incomplete"] { border-color:color-mix(in srgb,var(--routine-pending) 35%,var(--line)); background:var(--routine-pending-bg); color:var(--routine-pending); }
+  .time-validation-heading { display:flex; align-items:center; gap:7px; min-width:0; font-size:10px; font-weight:800; }
+  .time-validation-heading svg { width:14px; height:14px; flex:0 0 14px; }
+  .time-validation-conflicts { display:grid; gap:6px; min-width:0; }
+  .time-validation-conflict { padding:7px 8px; border-radius:8px; background:color-mix(in srgb,var(--surface) 76%,transparent); color:var(--ink); }
+  .time-validation-conflict strong { display:block; overflow-wrap:anywhere; font-size:10px; font-weight:750; }
+  .time-validation-conflict span { display:block; margin-top:2px; overflow-wrap:anywhere; color:var(--muted); font-size:9px; }
+  .time-validation-suggestions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .time-validation-suggestions-label { width:100%; color:var(--muted); font-size:9px; font-weight:750; }
+  .time-validation-suggestion { min-height:31px; padding:0 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--accent-strong); font-size:9px; font-weight:800; }
+  .time-validation-suggestion:active { background:var(--accent-soft); }
+  .time-validation-suggestion:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .daylog-datetime-control.has-time-conflict .daylog-datetime-date-trigger,
+  .daylog-datetime-control.has-time-conflict .routine-time-picker-trigger { border-color:color-mix(in srgb,#b45b4e 62%,var(--line)); box-shadow:0 0 0 1px color-mix(in srgb,#b45b4e 18%,transparent); }
   .auto-stop-review-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; }
   .daylog-datetime-note { color: var(--muted); font-size: 9px; font-weight: 500; line-height: 1.5; }
   .daylog-datetime-review-field { display: grid; gap: 6px; min-width: 0; color: var(--muted); font-size: 10px; font-weight: 650; }
@@ -939,6 +959,16 @@
   .record-name { overflow: hidden; color: var(--ink); font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
   .record-time { margin-top: 3px; color: var(--muted); font-size: 10px; }
   .record-duration { font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .record-routine-events { display: grid; gap: 5px; margin-top: 8px; padding: 7px 8px; border-left: 2px solid color-mix(in srgb, var(--routine-done) 52%, var(--line)); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--routine-done-bg) 62%, var(--surface)); }
+  .record-routine-event { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; min-width: 0; color: var(--ink); font-size: 9px; line-height: 1.45; }
+  .record-routine-event-time { color: var(--routine-done); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .record-routine-event-check { color: var(--routine-done); font-weight: 900; }
+  .record-routine-event-name { min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
+  .record-routine-event-kind { padding: 1px 5px; border: 1px solid color-mix(in srgb, var(--routine-done) 25%, var(--line)); border-radius: 5px; color: var(--routine-done); font-size: 8px; white-space: nowrap; }
+  .record-row.record-routine-standalone { grid-template-columns: 17px minmax(0,1fr) auto; align-items: center; }
+  .record-routine-standalone .record-event-marker { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--routine-done-bg); color: var(--routine-done); font-size: 11px; font-weight: 900; }
+  .record-routine-standalone .record-duration { color: var(--routine-done); font-size: 9px; }
+  .record-routine-standalone .record-name { white-space: normal; overflow-wrap: anywhere; }
   .calendar-section { margin-top: 30px; }
   .calendar-card { padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
   .calendar-nav { display: flex; align-items: center; gap: 8px; }
@@ -1210,6 +1240,47 @@
   .analysis-breakdown-meter > span { display: block; height: 100%; border-radius: inherit; }
   .analysis-empty { padding: 14px 8px; color: var(--muted); font-size: 10px; line-height: 1.7; text-align: center; }
   .analysis-empty[hidden] { display: none !important; }
+  .routine-analytics-disclosure { margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--bg); }
+  .routine-analytics-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 49px; padding: 0 12px; cursor: pointer; list-style: none; user-select: none; }
+  .routine-analytics-disclosure > summary::-webkit-details-marker { display: none; }
+  .routine-analytics-disclosure[open] > summary { border-bottom: 1px solid var(--line); }
+  .routine-analytics-summary-copy { display: grid; gap: 3px; min-width: 0; }
+  .routine-analytics-summary-copy strong { color: var(--ink); font-size: 10px; font-weight: 750; }
+  .routine-analytics-summary-copy small { color: var(--muted); font-size: 9px; }
+  .routine-analytics-chevron { width: 15px; height: 15px; flex: 0 0 15px; color: var(--muted); transition: transform .2s ease; }
+  .routine-analytics-disclosure[open] .routine-analytics-chevron { transform: rotate(180deg); }
+  .routine-analytics-disclosure[open] .routine-analytics-body { animation: picker-soft-open .16s ease-out both; }
+  .routine-analytics-body { display: grid; gap: 12px; padding: 11px; }
+  .routine-analytics-note { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+  .routine-analytics-kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .routine-analytics-kpi { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+  .routine-analytics-kpi small { display: block; color: var(--muted); font-size: 8px; }
+  .routine-analytics-kpi strong { display: block; margin-top: 3px; color: var(--ink); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .routine-analytics-section { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .routine-analytics-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  .routine-analytics-section-head strong { color: var(--ink); font-size: 10px; }
+  .routine-analytics-section-head small { color: var(--muted); font-size: 8px; }
+  .routine-event-hour-chart { display: grid; grid-template-columns: repeat(24,minmax(0,1fr)); align-items: end; gap: 3px; height: 92px; }
+  .routine-event-hour-column { display: flex; min-width: 0; height: 100%; flex-direction: column; justify-content: end; align-items: center; gap: 3px; }
+  .routine-event-hour-count { min-height: 9px; color: var(--muted); font-size: 7px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .routine-event-hour-track { display: flex; align-items: end; width: 100%; height: 68px; overflow: hidden; border-radius: 4px 4px 2px 2px; background: var(--surface-2); }
+  .routine-event-hour-fill { display: block; width: 100%; min-height: 0; border-radius: 4px 4px 0 0; background: var(--routine-done); }
+  .routine-event-hour-label { color: var(--muted); font-size: 6px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .routine-event-chart-axis { display: flex; justify-content: space-between; margin-top: 5px; color: var(--muted); font-size: 7px; }
+  .routine-event-weekday-chart { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); align-items: end; gap: 6px; min-height: 87px; }
+  .routine-event-weekday-column { display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 0; }
+  .routine-event-weekday-count { color: var(--muted); font-size: 8px; font-variant-numeric: tabular-nums; }
+  .routine-event-weekday-track { display: flex; align-items: end; width: min(100%,28px); height: 54px; overflow: hidden; border-radius: 5px 5px 2px 2px; background: var(--surface-2); }
+  .routine-event-weekday-fill { display: block; width: 100%; background: var(--routine-done); border-radius: 5px 5px 0 0; }
+  .routine-event-weekday-label { color: var(--ink); font-size: 9px; font-weight: 700; }
+  .routine-event-task-list { display: grid; gap: 7px; }
+  .routine-event-task-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 9px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+  .routine-event-task-row:last-child { padding-bottom: 0; border-bottom: 0; }
+  .routine-event-task-name { min-width: 0; color: var(--ink); font-size: 9px; font-weight: 650; overflow-wrap: anywhere; }
+  .routine-event-task-meta { color: var(--muted); font-size: 8px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .routine-event-task-meter { grid-column: 1 / -1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--surface-2); }
+  .routine-event-task-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--routine-done); }
+  @media (max-width: 420px) { .routine-event-hour-chart { gap: 2px; } .routine-event-hour-count { font-size: 6px; } .routine-analytics-body { padding: 9px; } }
   @media (max-width: 420px) {
     .trend-disclosure { padding-right: 13px; padding-left: 13px; }
     .trend-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
@@ -1217,7 +1288,7 @@
     .analysis-hourly { gap: 2px; }
     .analysis-hour-value { font-size: 6px; }
   }
-  @media (prefers-reduced-motion: reduce) { .trend-chevron, .analysis-settings-chevron, .analysis-filter-chevron, .settings-subsection-chevron { transition: none; } .trend-body, .overview.day-change-in, .settings[open] > .settings-body, .settings-subsection[open] .settings-subsection-body, .auto-stop-disclosure[open] .auto-stop-content, .routine-disclosure[open] .routine-body, .records-disclosure[open] .record-list, .analysis-settings-disclosure[open] .analysis-settings-body, .analysis-filter-disclosure[open] .analysis-filter-body, .label-options-disclosure[open] .label-options-content { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .trend-chevron, .analysis-settings-chevron, .analysis-filter-chevron, .settings-subsection-chevron, .routine-analytics-chevron { transition: none; } .trend-body, .overview.day-change-in, .settings[open] > .settings-body, .settings-subsection[open] .settings-subsection-body, .auto-stop-disclosure[open] .auto-stop-content, .routine-disclosure[open] .routine-body, .records-disclosure[open] .record-list, .analysis-settings-disclosure[open] .analysis-settings-body, .analysis-filter-disclosure[open] .analysis-filter-body, .label-options-disclosure[open] .label-options-content, .routine-analytics-disclosure[open] .routine-analytics-body { animation: none !important; } }
 
   .analysis-hour-bar { background-repeat: repeat; }
   .analysis-breakdown-meter > span, .breakdown-meter > span { background-repeat: repeat; }
@@ -1871,7 +1942,8 @@
             <button class="auto-stop-quick-btn" type="button" data-quick-minutes="60" aria-pressed="false">1時間前</button>
             <button class="auto-stop-quick-btn" type="button" data-quick-minutes="120" aria-pressed="false">2時間前</button>
           </div>
-          <p class="auto-stop-quick-preview" id="autoStopQuickPreview" role="status">終了時刻を選択してください。</p>
+          <p class="auto-stop-quick-preview" id="autoStopQuickPreview" role="status" aria-live="polite" data-state="idle">終了時刻を選択してください。</p>
+          <div class="time-validation-panel" id="autoStopConflictPanel" data-state="conflict" role="status" aria-live="polite" hidden></div>
           <div class="auto-stop-review-row">
             <div class="daylog-datetime-review-field"><span id="autoStopReviewTimeLabel">修正後の終了日時</span>
               <input id="autoStopReviewTime" type="datetime-local" step="60">
@@ -2052,7 +2124,7 @@
               <div class="data-merge-action">
                 <label class="small-action button-with-icon file-picker-label" id="mergeSessionsBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10M7 17h10M7 7l3-3M7 7l3 3M17 17l-3-3M17 17l-3 3"/><path d="M12 7v10"/></svg><span>別端末と合成</span><input class="file-picker-overlay" id="mergeSessionsFile" type="file" accept=".json,application/json" aria-label="合成するJSONファイルを選択"></label>
               </div>
-              <p class="setting-note">「JSONを読み込む」は現在のデータを置き換えます。「別端末と合成」は相手端末の完了済み記録を追加し、同じIDの記録は重複登録せず、必要なラベル・サブラベルを補います。相手端末の最初の新規記録がこの端末の計測中に始まる場合、この端末の計測をその開始時刻で終了します。終了後の区間は破棄されるため、確定前に確認してください。日課・テーマ・分析設定はこの端末の内容を維持します。</p>
+              <p class="setting-note">「JSONを読み込む」は現在のデータを置き換えます。「別端末と合成」は相手端末の完了済み記録を追加し、同じIDの記録は重複登録せず、必要なラベル・サブラベルを補います。相手端末の最初の新規記録がこの端末の計測中に始まる場合、この端末の計測をその開始時刻で終了します。終了後の区間は破棄されるため、確定前に確認してください。日課の設定・チェック状態・テーマ・分析設定はこの端末の内容を維持し、日課の達成イベント履歴は重複を除いて合成します。</p>
             </section>
           </div>
         </div>
@@ -2088,8 +2160,8 @@
         <div class="breakdown-list" id="breakdownList"><div class="empty-state"><strong>まだ記録がありません</strong>タイマーを使うと、ここに内訳が表示されます。</div></div>
       </article>
       <details class="records-card records-disclosure" id="sessionHistoryDetails">
-        <summary class="records-head"><span class="records-summary-title"><strong>セッション履歴</strong><svg class="records-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
-        <div class="record-list" id="recordList"><div class="empty-state">この日のセッションはありません。</div></div>
+        <summary class="records-head"><span class="records-summary-title"><strong>当日のタイムテーブル</strong><svg class="records-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+        <div class="record-list" id="recordList"><div class="empty-state">この日のセッション・日課達成記録はありません。</div></div>
       </details>
     </section>
 
@@ -2239,6 +2311,29 @@
           <div class="analysis-empty" id="periodTrendEmpty" hidden>この期間のデータはありません。</div>
           <p class="analysis-definition" id="periodChartNote">120日を超える期間では、グラフを最大120区分の日平均で表示します。合計・平均・内訳は全日分から計算します。</p>
         </section>
+          <details class="routine-analytics-disclosure" id="routineAnalyticsDetails">
+            <summary aria-controls="routineAnalyticsBody">
+              <span class="routine-analytics-summary-copy"><strong>日課の達成記録・分析</strong><small id="routineAnalyticsSummaryHint">達成した時刻・曜日・タスク別の傾向</small></span>
+              <svg class="routine-analytics-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="routine-analytics-body" id="routineAnalyticsBody">
+              <p class="routine-analytics-note" id="routineAnalyticsRange">分析設定の期間・曜日に合わせて集計します。日課のリセット時刻ではなく、実際のカレンダー日時で集計します。既存のラベル絞り込みは適用しません。</p>
+              <div class="routine-analytics-kpis" id="routineAnalyticsKpis"></div>
+              <section class="routine-analytics-section" aria-labelledby="routineHourlyTitle">
+                <div class="routine-analytics-section-head"><strong id="routineHourlyTitle">達成時刻の分布</strong><small>0〜23時 · 回数</small></div>
+                <div class="routine-event-hour-chart" id="routineEventHourChart" role="img" aria-label="日課を達成した時間帯の分布"></div>
+                <div class="routine-event-chart-axis" aria-hidden="true"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>23時</span></div>
+              </section>
+              <section class="routine-analytics-section" aria-labelledby="routineWeekdayTitle">
+                <div class="routine-analytics-section-head"><strong id="routineWeekdayTitle">曜日別の達成回数</strong><small>日〜土</small></div>
+                <div class="routine-event-weekday-chart" id="routineEventWeekdayChart" role="img" aria-label="曜日別の日課達成回数"></div>
+              </section>
+              <section class="routine-analytics-section" aria-labelledby="routineTaskTitle">
+                <div class="routine-analytics-section-head"><strong id="routineTaskTitle">タスク別の達成傾向</strong><small>達成回数・平均時刻</small></div>
+                <div class="routine-event-task-list" id="routineEventTaskList"><div class="analysis-empty">この期間の日課達成記録はありません。</div></div>
+              </section>
+            </div>
+          </details>
         </div>
       </details>
     </section>
@@ -2320,6 +2415,7 @@
                 </label>
               </div>
               <p class="maintenance-edit-note" id="maintenanceSegmentNote">複数区間の記録では、最初の開始時刻と最後の終了時刻を編集します。途中の休止区間は維持されます。日時の重複や前後関係に問題がある変更は保存できません。</p>
+              <div class="time-validation-panel" id="maintenanceTimeValidation" data-state="valid" role="status" aria-live="polite" hidden></div>
               <div class="maintenance-actions">
                 <button class="maintenance-action primary" id="maintenanceSaveBtn" type="submit">変更を保存</button>
                 <button class="maintenance-action" id="maintenanceCancelEditBtn" type="button">編集を取り消す</button>
@@ -2357,11 +2453,11 @@
 <script>
 (() => {
   'use strict';
-  // Keep this origin-scoped key stable across app releases. v5 -> v6 only adds
-  // the optional routines { items, checks } object; labels, sessions and settings
-  // retain their existing shape. Do not bump DATA_VERSION for UI-only releases.
+  // Keep this origin-scoped key stable across app releases. v6 -> v7 adds a
+  // normalized routines.events history; existing labels, sessions, settings,
+  // daily checks and cycle stock retain their existing shape.
   const STORAGE_KEY = 'daylog.data.v3';
-  const DATA_VERSION = 6;
+  const DATA_VERSION = 7;
   const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
   const MAX_LABELS = 12;
   const MAX_SUBLABELS = 20;
@@ -2800,6 +2896,7 @@
   };
   const MAX_ROUTINE_ITEMS = 60;
   const MAX_ROUTINE_DAYS = 730;
+  const MAX_ROUTINE_EVENTS = 100000;
   const MAX_ROUTINE_PERIOD_DAYS = 365;
   const MAX_ROUTINE_TARGET_COUNT = 60;
   const ROUTINE_DAY_MS = 86400000;
@@ -2814,10 +2911,10 @@
     return boundary;
   }
   function normalizeRoutineData(value, strict = false) {
-    if (value == null) return { items:[], checks:{}, resetTime:'05:00' };
+    if (value == null) return { items:[], checks:{}, events:[], resetTime:'05:00' };
     if (!isPlainObject(value)) {
       if (strict) throw new Error('日課データの形式が正しくありません。');
-      return { items:[], checks:{}, resetTime:'05:00' };
+      return { items:[], checks:{}, events:[], resetTime:'05:00' };
     }
     const resetTime = typeof value.resetTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value.resetTime) ? value.resetTime : '05:00';
     if (strict && value.resetTime != null && (typeof value.resetTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.resetTime))) throw new Error('日課のリセット時刻が正しくありません。');
@@ -2937,7 +3034,62 @@
         delete checks[legacyToday];
       }
     }
-    return { items, checks, resetTime };
+
+    // Completion events are an append-only history, separate from the live
+    // checklist and cycle stock. Keep task-name snapshots so deleted/renamed
+    // routines remain readable in the timetable and analytics.
+    const rawEvents = Array.isArray(value.events) ? value.events : [];
+    if (strict && value.events != null && !Array.isArray(value.events)) throw new Error('日課の達成履歴が配列ではありません。');
+    if (rawEvents.length > MAX_ROUTINE_EVENTS && strict) throw new Error(`日課の達成履歴が上限${MAX_ROUTINE_EVENTS.toLocaleString('ja-JP')}件を超えています。`);
+    const eventIds = new Set();
+    const dailyEventKeys = new Set();
+    const events = [];
+    for (const raw of rawEvents) {
+      if (!isPlainObject(raw)) {
+        if (strict) throw new Error('日課の達成履歴に不正な項目があります。');
+        continue;
+      }
+      let id = typeof raw.id === 'string' ? raw.id.trim().slice(0,128) : '';
+      const routineId = typeof raw.routineId === 'string' ? raw.routineId.trim().slice(0,128) : '';
+      const routineName = String(typeof raw.routineName === 'string' ? raw.routineName : '').trim().slice(0,80);
+      const routineKind = raw.routineKind;
+      const routineDayKey = typeof raw.routineDayKey === 'string' ? raw.routineDayKey : '';
+      const completedAt = Number(raw.completedAt);
+      const sessionId = raw.sessionId == null || raw.sessionId === '' ? null : (typeof raw.sessionId === 'string' ? raw.sessionId.slice(0,128) : '__invalid__');
+      const cycleTokenId = raw.cycleTokenId == null || raw.cycleTokenId === '' ? null : (typeof raw.cycleTokenId === 'string' ? raw.cycleTokenId.slice(0,128) : '__invalid__');
+      const dayParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(routineDayKey);
+      const validDay = dayParts && (() => {
+        const y=Number(dayParts[1]),m=Number(dayParts[2]),d=Number(dayParts[3]);
+        const date=new Date(y,m-1,d);
+        return date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d;
+      })();
+      const valid = !!id && !!routineId && !!routineName && ['daily','cycle'].includes(routineKind) && validDay && Number.isFinite(completedAt) && completedAt > 0 && completedAt <= 8640000000000000 && sessionId !== '__invalid__' && cycleTokenId !== '__invalid__' && (routineKind === 'cycle' ? !!cycleTokenId : cycleTokenId === null);
+      if (!valid) {
+        if (strict) throw new Error('日課の達成履歴に不正な時刻・タスク情報があります。');
+        continue;
+      }
+      if (eventIds.has(id)) {
+        if (strict) throw new Error('日課の達成履歴IDが重複しています。');
+        continue;
+      }
+      const dailyKey = routineKind === 'daily' ? `${routineDayKey}::${routineId}` : '';
+      if (dailyKey && dailyEventKeys.has(dailyKey)) {
+        if (strict) throw new Error('同じ日付・毎日タスクの達成履歴が重複しています。');
+        const existingIndex = events.findIndex(event => event.routineKind === 'daily' && event.routineDayKey === routineDayKey && event.routineId === routineId);
+        if (existingIndex >= 0 && events[existingIndex].completedAt < completedAt) {
+          eventIds.delete(events[existingIndex].id);
+          events[existingIndex] = { id, routineId, routineName, routineKind, routineDayKey, completedAt, sessionId, cycleTokenId:null };
+          eventIds.add(id);
+        }
+        continue;
+      }
+      eventIds.add(id);
+      if (dailyKey) dailyEventKeys.add(dailyKey);
+      events.push({ id, routineId, routineName, routineKind, routineDayKey, completedAt, sessionId, cycleTokenId });
+    }
+    events.sort((a,b) => a.completedAt - b.completedAt || a.id.localeCompare(b.id));
+    if (events.length > MAX_ROUTINE_EVENTS) events.splice(0, events.length - MAX_ROUTINE_EVENTS);
+    return { items, checks, events, resetTime };
   }
 
   function normalizeData(input, { strict = false } = {}) {
@@ -3117,10 +3269,10 @@
     if (parsed.formatVersion != null && (!Number.isInteger(parsed.formatVersion) || parsed.formatVersion < 1 || parsed.formatVersion > DATA_VERSION)) {
       throw new Error('このバックアップ形式には対応していません。DAYLOGを最新版にしてください。');
     }
-    // A current, canonical v6 backup has already passed the same structural
+    // A current, canonical v7 backup has already passed the same structural
     // invariants used by startup. Reuse it directly rather than allocating a
     // second full copy of every session during large imports.
-    if (isCanonicalV6Snapshot(parsed.data)) return parsed.data;
+    if (isCanonicalV7Snapshot(parsed.data)) return parsed.data;
     return normalizeData(parsed.data, { strict:true });
   }
   function mergeNameKey(value) {
@@ -3180,7 +3332,6 @@
       localFingerprints.add(fingerprint);
     }
     if (progress) progress(50, `照合完了：${eligible.length.toLocaleString('ja-JP')} 件を追加候補として確認しました`);
-    if (!eligible.length) return { candidate:null, added:0, duplicateCount, activeSkipped, idConflictCount, labelsAdded:0, subLabelsAdded:0 };
     if (data.sessions.length + eligible.length > MAX_SESSIONS) throw new Error(`記録の上限${MAX_SESSIONS.toLocaleString('ja-JP')}件を超えるため合成できません。`);
 
     const labels = clone(data.labels);
@@ -3327,14 +3478,49 @@
 
     if (progress) progress(95, '合成後のデータを最終確認しています');
     await new Promise(resolve => setTimeout(resolve, 0));
+    // Merge completion history from the other device without replacing this
+    // device's routine definitions, daily checks, reset time or other settings.
+    // Daily events are unique per task/day; cycle executions are unique by ID.
+    const candidateSessionIds = new Set([...localSessions.map(session=>session.id), ...mergedSessions.map(session=>session.id)]);
+    const incomingSessionById = new Map(incoming.sessions.map(session=>[session.id,session]));
+    const localEventIds = new Set((data.routines.events || []).map(event=>event.id));
+    const localDailyEventKeys = new Set((data.routines.events || []).filter(event=>event.routineKind==='daily').map(event=>`${event.routineDayKey}::${event.routineId}`));
+    const mergedRoutineEvents = clone(data.routines.events || []);
+    const incomingRoutineEvents = incoming.routines.events || [];
+    let routineEventsAdded = 0;
+    for (let eventIndex=0; eventIndex<incomingRoutineEvents.length; eventIndex++) {
+      const event = incomingRoutineEvents[eventIndex];
+      if (progress && (eventIndex % 1000 === 999 || eventIndex === incomingRoutineEvents.length - 1)) {
+        progress(95 + ((eventIndex + 1) / Math.max(1,incomingRoutineEvents.length)) * 4, `${(eventIndex + 1).toLocaleString('ja-JP')} / ${incomingRoutineEvents.length.toLocaleString('ja-JP')} 件の日課達成記録を照合中`);
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      if (localEventIds.has(event.id)) continue;
+      const dailyKey = event.routineKind==='daily' ? `${event.routineDayKey}::${event.routineId}` : '';
+      if (dailyKey && localDailyEventKeys.has(dailyKey)) continue;
+      let sessionId = event.sessionId;
+      if (sessionId) {
+        const sourceSession = incomingSessionById.get(sessionId);
+        const localSession = localById.get(sessionId);
+        // Never attach an imported event to a same-ID local session unless the
+        // backup actually contains its source session and the fingerprints match.
+        if (!sourceSession || !candidateSessionIds.has(sessionId) || (localSession && mergeSessionFingerprint(sourceSession)!==mergeSessionFingerprint(localSession))) sessionId = null;
+      }
+      mergedRoutineEvents.push({ ...event, sessionId });
+      localEventIds.add(event.id);
+      if (dailyKey) localDailyEventKeys.add(dailyKey);
+      routineEventsAdded++;
+    }
+    if (mergedRoutineEvents.length > MAX_ROUTINE_EVENTS) throw new Error(`日課の達成履歴が上限${MAX_ROUTINE_EVENTS.toLocaleString('ja-JP')}件を超えるため合成できません。先にJSONバックアップを保管してください。`);
+    const mergedRoutines = { ...clone(data.routines), events:mergedRoutineEvents };
     const candidate = normalizeData({
       version:DATA_VERSION,
       labels,
       sessions:[...localSessions, ...mergedSessions],
       settings:clone(data.settings),
-      routines:clone(data.routines)
+      routines:mergedRoutines
     }, { strict:true });
-    return { candidate, added:mergedSessions.length, duplicateCount, activeSkipped, idConflictCount, labelsAdded, subLabelsAdded, autoClosedActive };
+    if (!mergedSessions.length && !routineEventsAdded) return { candidate:null, added:0, duplicateCount, activeSkipped, idConflictCount, labelsAdded, subLabelsAdded, autoClosedActive:null, routineEventsAdded:0 };
+    return { candidate, added:mergedSessions.length, duplicateCount, activeSkipped, idConflictCount, labelsAdded, subLabelsAdded, autoClosedActive, routineEventsAdded };
   }
   const initialData = () => normalizeData({
     labels: clone(DEFAULT_LABELS).map(label => ({ ...label, subLabels:[], autoStopDefault:{mode:'off',durationMinutes:60,time:'18:00'} })),
@@ -3348,10 +3534,10 @@
       }
     } catch { /* Recovery copy is best-effort; never block app startup. */ }
   }
-  // Snapshots written by DAYLOG v6 are already normalized. Validate their
+  // Snapshots written by DAYLOG v7 are already normalized. Validate their
   // canonical shape without cloning every session; fall back to full repair
-  // normalization for old or externally modified data.
-  function isCanonicalV6Snapshot(value) {
+  // normalization for older or externally modified data.
+  function isCanonicalV7Snapshot(value) {
     if (!isPlainObject(value) || value.version!==DATA_VERSION || !Array.isArray(value.labels) || !value.labels.length || value.labels.length>MAX_LABELS || !Array.isArray(value.sessions) || value.sessions.length>MAX_SESSIONS || !isPlainObject(value.settings) || !isPlainObject(value.routines)) return false;
     const labelIds=new Set();
     const labelColorsById=new Map();
@@ -3374,7 +3560,7 @@
     if(!labelIds.has(settings.selectedLabelId)) return false;
     const selectedLabel=value.labels.find(label=>label.id===settings.selectedLabelId);
     if(settings.selectedSubLabelId && !selectedLabel?.subLabels.some(sub=>sub.id===settings.selectedSubLabelId)) return false;
-    if(!Array.isArray(value.routines.items)||value.routines.items.length>MAX_ROUTINE_ITEMS||!isPlainObject(value.routines.checks)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(value.routines.resetTime||''))) return false;
+    if(!Array.isArray(value.routines.items)||value.routines.items.length>MAX_ROUTINE_ITEMS||!isPlainObject(value.routines.checks)||!Array.isArray(value.routines.events)||value.routines.events.length>MAX_ROUTINE_EVENTS||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(value.routines.resetTime||''))) return false;
     const routineIds=new Set();
     const dailyRoutineIds=new Set();
     for(const item of value.routines.items) {
@@ -3399,6 +3585,23 @@
       const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]),date=new Date(y,m-1,d);
       if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d) return false;
       for(const [id,checked] of Object.entries(checks)) if(checked!==true||!dailyRoutineIds.has(id)) return false;
+    }
+    const completionIds=new Set(), dailyCompletionKeys=new Set();
+    let previousCompletionEvent=null;
+    for(const event of value.routines.events) {
+      if(!isPlainObject(event)||typeof event.id!=='string'||!event.id||event.id.length>128||completionIds.has(event.id)||typeof event.routineId!=='string'||!event.routineId||event.routineId.length>128||typeof event.routineName!=='string'||!event.routineName||event.routineName.length>80||!['daily','cycle'].includes(event.routineKind)||!Number.isFinite(event.completedAt)||event.completedAt<=0||event.completedAt>8640000000000000||!(event.sessionId===null||typeof event.sessionId==='string'&&event.sessionId.length<=128)||!(event.cycleTokenId===null||typeof event.cycleTokenId==='string'&&event.cycleTokenId.length<=128)||(event.routineKind==='cycle'&&!event.cycleTokenId)||(event.routineKind==='daily'&&event.cycleTokenId!==null)) return false;
+      if(previousCompletionEvent&&(event.completedAt<previousCompletionEvent.completedAt||(event.completedAt===previousCompletionEvent.completedAt&&event.id.localeCompare(previousCompletionEvent.id)<0))) return false;
+      previousCompletionEvent=event;
+      const match=/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(event.routineDayKey||'');
+      if(!match) return false;
+      const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]),date=new Date(y,m-1,d);
+      if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d) return false;
+      completionIds.add(event.id);
+      if(event.routineKind==='daily') {
+        const key=`${event.routineDayKey}::${event.routineId}`;
+        if(dailyCompletionKeys.has(key)) return false;
+        dailyCompletionKeys.add(key);
+      }
     }
     const sessionIds=new Set();let activeCount=0;
     for(const session of value.sessions) {
@@ -3438,8 +3641,8 @@
         return initialData();
       }
       try {
-        if(isCanonicalV6Snapshot(parsed)) {
-          // v6 snapshots created before v187 simply inherit the enabled default.
+        if(isCanonicalV7Snapshot(parsed)) {
+          // Keep v7 canonical snapshots on the no-clone startup fast path.
           if(typeof parsed.settings.maintenancePaneAnimationEnabled!=='boolean') parsed.settings.maintenancePaneAnimationEnabled=true;
           startupMigrationPending = false;
           return parsed;
@@ -3637,45 +3840,187 @@
     const pad = value => String(value).padStart(2,'0');
     return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
-  function hasAutoStopCorrectionOverlap(targetSession, targetSegmentIndex, candidateEndAt) {
-    const targetSegment = targetSession?.segments?.[targetSegmentIndex];
-    if (!targetSegment) return true;
-    const targetStartAt = targetSegment.startAt;
+  function effectiveSessionSegmentEnd(session, segment, now = Date.now()) {
+    if (Number.isFinite(segment?.endAt)) return segment.endAt;
+    return session?.status === 'running' ? now : Number(segment?.startAt);
+  }
+  function inspectSessionTimeCandidate(targetSession, candidateSegments, now = Date.now()) {
+    const result = { valid:false, issue:'invalid', message:'時間を確認してください。', conflicts:[] };
+    if (!targetSession || !Array.isArray(candidateSegments) || !candidateSegments.length || candidateSegments.length > MAX_SEGMENTS_PER_SESSION) {
+      result.message = '時間区間の数が正しくありません。';
+      return result;
+    }
+    let previousEnd = -Infinity;
+    for (const [index, part] of candidateSegments.entries()) {
+      if (!Number.isFinite(part?.startAt) || !Number.isFinite(part?.endAt) || part.startAt <= 0 || part.endAt < part.startAt) {
+        result.issue = 'incomplete';
+        result.message = `${index + 1}区間目の開始・終了日時を確認してください。`;
+        return result;
+      }
+      if (part.startAt < previousEnd) {
+        result.issue = 'order';
+        result.message = `${index + 1}区間目の開始が、前の区間の終了より前になっています。休止区間を含む順序を確認してください。`;
+        return result;
+      }
+      if (part.endAt > now + 60000) {
+        result.issue = 'future';
+        result.message = '未来の時刻は保存できません。現在までの日時を選択してください。';
+        return result;
+      }
+      previousEnd = part.endAt;
+    }
     for (const other of data.sessions) {
-      if (other === targetSession) continue;
-      for (const segment of other.segments || []) {
-        const otherEndAt = Number.isFinite(segment.endAt) ? segment.endAt : (other.status === 'running' ? Date.now() : segment.startAt);
-        if (Math.max(targetStartAt, segment.startAt) < Math.min(candidateEndAt, otherEndAt)) return true;
+      if (!other || other.id === targetSession.id) continue;
+      for (const [candidateIndex, candidate] of candidateSegments.entries()) {
+        for (const [otherSegmentIndex, otherSegment] of (other.segments || []).entries()) {
+          const otherStart = Number(otherSegment?.startAt);
+          const otherEnd = effectiveSessionSegmentEnd(other, otherSegment, now);
+          if (!Number.isFinite(otherStart) || !Number.isFinite(otherEnd) || otherEnd <= otherStart) continue;
+          const overlapStart = Math.max(candidate.startAt, otherStart);
+          const overlapEnd = Math.min(candidate.endAt, otherEnd);
+          if (overlapEnd > overlapStart) {
+            result.conflicts.push({
+              sessionId:other.id,
+              label:labelPath(other.labelName || '名称未設定', other.subLabelName || ''),
+              startAt:otherStart,
+              endAt:otherEnd,
+              candidateIndex,
+              otherSegmentIndex,
+              overlapStartAt:overlapStart,
+              overlapEndAt:overlapEnd,
+              overlapMs:overlapEnd-overlapStart
+            });
+          }
+        }
       }
     }
-    return false;
+    if (result.conflicts.length) {
+      result.conflicts.sort((a,b)=>a.overlapStartAt-b.overlapStartAt || b.overlapMs-a.overlapMs);
+      result.issue = 'conflict';
+      const first = result.conflicts[0];
+      result.message = `「${first.label}」の記録と時間が重なっています。重複は${formatTimeConflictRange(first.overlapStartAt,first.overlapEndAt)}です。`;
+      return result;
+    }
+    result.valid = true;
+    result.issue = 'valid';
+    result.message = 'この日時なら、ほかの記録と重ならずに保存できます。';
+    return result;
   }
-  function isAutoStopCorrectionValid(target, candidateEndAt) {
-    if (!target || target.kind === 'paused' || !Number.isFinite(candidateEndAt)) return false;
-    const segment = target.session.segments[target.segmentIndex];
-    if (!segment || candidateEndAt < segment.startAt || candidateEndAt > Date.now()) return false;
-    return !hasAutoStopCorrectionOverlap(target.session, target.segmentIndex, candidateEndAt);
+  function formatTimeConflictPoint(timestamp) {
+    return new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(timestamp));
+  }
+  function formatTimeConflictRange(startAt,endAt) {
+    return `${formatTimeConflictPoint(startAt)}〜${formatTimeConflictPoint(endAt)}`;
+  }
+  function ceilTimeToMinute(timestamp) { return Math.ceil(timestamp/60000)*60000; }
+  function floorTimeToMinute(timestamp) { return Math.floor(timestamp/60000)*60000; }
+  function findSessionTimeSuggestions(targetSession,candidateSegments,analysis,fields=['start','end'],now=Date.now()) {
+    if (!analysis?.conflicts?.length) return [];
+    const suggestions=[]; const seen=new Set();
+    const add=(field,value,label)=>{
+      if (!Number.isFinite(value)) return;
+      const snapped=field==='start'?ceilTimeToMinute(value):floorTimeToMinute(value);
+      const key=`${field}:${snapped}`; if(seen.has(key))return;
+      const proposed=candidateSegments.map(part=>({...part}));
+      if(field==='start') proposed[0].startAt=snapped;
+      else proposed[proposed.length-1].endAt=snapped;
+      const check=inspectSessionTimeCandidate(targetSession,proposed,now);
+      if(!check.valid)return;
+      seen.add(key);
+      suggestions.push({field,value:snapped,label:`${field==='start'?'開始':'終了'}を ${formatTimeConflictPoint(snapped)} にする`});
+    };
+    for(const conflict of analysis.conflicts) {
+      if(fields.includes('start') && conflict.candidateIndex===0) add('start',conflict.endAt,'');
+      if(fields.includes('end') && conflict.candidateIndex===candidateSegments.length-1) add('end',conflict.startAt,'');
+    }
+    const distanceFromCurrent=item=>Math.abs(item.value-(item.field==='start'?candidateSegments[0].startAt:candidateSegments[candidateSegments.length-1].endAt));
+    return suggestions.sort((a,b)=>distanceFromCurrent(a)-distanceFromCurrent(b)).slice(0,3);
+  }
+  function getAutoStopCorrectionAnalysis(target,candidateEndAt,now=Date.now()) {
+    if (!target || target.kind==='paused' || !Number.isFinite(candidateEndAt)) {
+      return {valid:false,issue:'incomplete',message:target?.kind==='paused'?'一時停止中は終了時刻を修正できません。計測を再開するか、終了してから修正してください。':'終了日時を選択してください。',conflicts:[]};
+    }
+    const segment=target.session?.segments?.[target.segmentIndex];
+    if(!segment)return {valid:false,issue:'invalid',message:'修正対象の時間区間が見つかりません。記録を再読み込みしてください。',conflicts:[]};
+    if(candidateEndAt<segment.startAt)return {valid:false,issue:'invalid',message:'終了時刻は開始時刻より前にできません。開始時刻以降を選択してください。',conflicts:[]};
+    if(candidateEndAt>now)return {valid:false,issue:'future',message:'現在より後の時刻には修正できません。',conflicts:[]};
+    const candidateSegments=target.session.segments.map(part=>({...part}));
+    candidateSegments[target.segmentIndex].endAt=candidateEndAt;
+    return inspectSessionTimeCandidate(target.session,candidateSegments,now);
+  }
+  function isAutoStopCorrectionValid(target,candidateEndAt) {
+    return getAutoStopCorrectionAnalysis(target,candidateEndAt).valid;
+  }
+  function renderTimeValidationConflicts(panel,analysis,suggestions,onSuggestion) {
+    panel.replaceChildren();
+    if(!analysis || analysis.valid || !analysis.conflicts?.length) { panel.hidden=true; return; }
+    panel.hidden=false;
+    panel.dataset.state='conflict';
+    const heading=document.createElement('div'); heading.className='time-validation-heading';
+    heading.textContent=`重複している記録（${analysis.conflicts.length}件）`;
+    panel.appendChild(heading);
+    const list=document.createElement('div'); list.className='time-validation-conflicts';
+    for(const conflict of analysis.conflicts.slice(0,4)) {
+      const item=document.createElement('div'); item.className='time-validation-conflict';
+      const title=document.createElement('strong'); title.textContent=conflict.label;
+      const detail=document.createElement('span'); detail.textContent=`対象${conflict.candidateIndex+1}区間目 · 記録 ${formatTimeConflictPoint(conflict.startAt)}〜${formatTimeConflictPoint(conflict.endAt)} · 重複 ${formatTimeConflictPoint(conflict.overlapStartAt)}〜${formatTimeConflictPoint(conflict.overlapEndAt)}（${fmtDuration(conflict.overlapMs)}）`;
+      item.append(title,detail); list.appendChild(item);
+    }
+    panel.appendChild(list);
+    if(suggestions?.length) {
+      const actions=document.createElement('div'); actions.className='time-validation-suggestions';
+      const label=document.createElement('span'); label.className='time-validation-suggestions-label'; label.textContent='重複を避ける候補'; actions.appendChild(label);
+      for(const suggestion of suggestions) {
+        const button=document.createElement('button'); button.type='button'; button.className='time-validation-suggestion'; button.textContent=suggestion.label;
+        button.dataset.suggestionField=suggestion.field; button.dataset.suggestionValue=String(suggestion.value);
+        actions.appendChild(button);
+      }
+      panel.appendChild(actions);
+    } else {
+      const note=document.createElement('span'); note.textContent='自動で安全な候補を作れませんでした。開始日時と終了日時を調整してください。'; panel.appendChild(note);
+    }
+    if(onSuggestion) panel.dataset.suggestionHandler=onSuggestion;
+  }
+  function setDateTimePickerValidationState(input,invalid) {
+    const picker=daylogDateTimePickers.get(input);
+    if(!picker?.wrapper)return;
+    picker.wrapper.classList.toggle('has-time-conflict',!!invalid);
+    picker.dateButton?.setAttribute('aria-invalid',String(!!invalid));
+    picker.clockToggle?.setAttribute('aria-invalid',String(!!invalid));
+  }
+  function updateAutoStopCorrectionPreview() {
+    const input=$('autoStopReviewTime');
+    const preview=$('autoStopQuickPreview');
+    const panel=$('autoStopConflictPanel');
+    const value=input.value?new Date(input.value).getTime():NaN;
+    const target=getAutoStopQuickEditTarget();
+    const assessment=getAutoStopCorrectionAnalysis(target,value);
+    preview.dataset.state=assessment.valid?'valid':(assessment.conflicts?.length?'invalid':'idle');
+    setDateTimePickerValidationState(input,!!input.value&&!assessment.valid&&assessment.issue!=='incomplete');
+    preview.textContent=assessment.valid
+      ? `修正後：${formatAutoStopCorrectionTime(value)} に終了します。時間の重複はありません。`
+      : assessment.message;
+    const candidateSegments=target?.session?.segments?.map(part=>({...part}))||[];
+    if(target && Number.isFinite(value) && target.segmentIndex>=0 && candidateSegments[target.segmentIndex]) candidateSegments[target.segmentIndex].endAt=value;
+    const suggestions=target && assessment.conflicts?.length?findSessionTimeSuggestions(target.session,candidateSegments,assessment,['end']):[];
+    renderTimeValidationConflicts(panel,assessment,suggestions);
+    $('saveAutoStopReview').disabled=!assessment.valid;
+    $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(button=>{
+      const selected=button.dataset.selected==='true';
+      button.setAttribute('aria-pressed',selected?'true':'false');
+      button.classList.toggle('is-selected',selected);
+      const offset=Number(button.dataset.quickMinutes);
+      const quickValue=Math.floor((Date.now()-offset*60000)/60000)*60000;
+      const quickAssessment=getAutoStopCorrectionAnalysis(target,quickValue);
+      button.disabled=!quickAssessment.valid;
+      button.title=quickAssessment.valid?`${formatAutoStopCorrectionTime(quickValue)}に修正`:`利用できません：${quickAssessment.message}`;
+      button.setAttribute('aria-label',quickAssessment.valid?`${button.textContent}。${formatAutoStopCorrectionTime(quickValue)}に修正`:`${button.textContent}。利用できません。${quickAssessment.message}`);
+    });
   }
   let autoStopQuickTargetKey = '';
   let autoStopCorrectionUndo = null;
   function formatAutoStopCorrectionTime(timestamp) {
     return new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(timestamp));
-  }
-  function updateAutoStopCorrectionPreview() {
-    const input = $('autoStopReviewTime');
-    const preview = $('autoStopQuickPreview');
-    const value = input.value ? new Date(input.value).getTime() : NaN;
-    const target = getAutoStopQuickEditTarget();
-    const valid = isAutoStopCorrectionValid(target, value);
-    preview.textContent = Number.isFinite(value)
-      ? (valid ? `修正後：${formatAutoStopCorrectionTime(value)} に終了します。` : 'この時刻には修正できません。開始時刻・他のセッションとの重なりを確認してください。')
-      : '終了時刻を選択してください。';
-    $('saveAutoStopReview').disabled = !valid;
-    $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(button => {
-      const selected = button.dataset.selected === 'true';
-      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
-      button.classList.toggle('is-selected', selected);
-    });
   }
   function processAutoStopExpiry(now = Date.now()) {
     const active = getActive();
@@ -4918,6 +5263,39 @@
     if(!active && picker.classList.contains('open')){trigger.setAttribute('aria-expanded','true');menu.hidden=false;} else {trigger.setAttribute('aria-expanded','false');menu.hidden=true;}
   }
 
+  function buildDayTimelineEntries(daySlices, calendarDayKey) {
+    const calendarEvents = (data.routines.events || []).filter(event => todayKey(new Date(event.completedAt)) === calendarDayKey).sort((a,b) => a.completedAt - b.completedAt);
+    const sessionEntries = daySlices.map(slice => ({ type:'session', slice, stamp:slice.startAt, events:[] }));
+    const sessionEntriesById = new Map();
+    sessionEntries.forEach(entry => {
+      if (!sessionEntriesById.has(entry.slice.sessionId)) sessionEntriesById.set(entry.slice.sessionId, []);
+      sessionEntriesById.get(entry.slice.sessionId).push(entry);
+    });
+    const timelineEntries = [...sessionEntries];
+    for (const event of calendarEvents) {
+      const linked = event.sessionId ? (sessionEntriesById.get(event.sessionId) || []) : [];
+      if (linked.length) {
+        // Prefer the active segment containing the completion moment. During a
+        // pause, attach it to the nearest segment but keep its exact timestamp.
+        const containing = linked.find(entry => event.completedAt >= entry.slice.startAt && event.completedAt <= entry.slice.endAt);
+        const target = containing || linked.reduce((best, entry) => {
+          const distance = event.completedAt < entry.slice.startAt ? entry.slice.startAt-event.completedAt : event.completedAt-entry.slice.endAt;
+          return !best || distance < best.distance ? {entry,distance} : best;
+        }, null)?.entry;
+        if (target) { target.events.push(event); continue; }
+      }
+      timelineEntries.push({ type:'routine', event, stamp:event.completedAt });
+    }
+    timelineEntries.sort((a,b) => {
+      const timeOrder=a.stamp-b.stamp;
+      if(timeOrder) return timeOrder;
+      if(a.type!==b.type) return a.type==='session'?-1:1;
+      const aKey=a.type==='session'?a.slice.sessionId:a.event.id;
+      const bKey=b.type==='session'?b.slice.sessionId:b.event.id;
+      return String(aKey).localeCompare(String(bKey));
+    });
+    return timelineEntries;
+  }
   function renderOverview() {
     const stats=getDayStats(selectedDay), total=stats.total;
     const selectedDate=parseDay(selectedDay);
@@ -4969,12 +5347,38 @@
       }
       column.appendChild(track); hourChart.appendChild(column);
     }
-    const recordList=$('recordList');recordList.innerHTML='';
-    if(!stats.slices.length){recordList.innerHTML='<div class="empty-state">この日のセッションはありません。</div>';return;}
-    stats.slices.forEach(s=>{
+    const recordList=$('recordList');recordList.replaceChildren();
+    const timelineEntries = buildDayTimelineEntries(stats.slices, selectedDay);
+    if (!timelineEntries.length) {
+      recordList.innerHTML='<div class="empty-state">この日のセッション・日課達成記録はありません。</div>';
+      return;
+    }
+    timelineEntries.forEach(entry => {
+      if (entry.type === 'routine') {
+        const event=entry.event;
+        const row=document.createElement('div');row.className='record-row record-routine-standalone';
+        const linkedSession=event.sessionId ? data.sessions.find(session=>session.id===event.sessionId) : null;
+        const relation=linkedSession ? `関連セッション：${labelPath(linkedSession.labelName,linkedSession.subLabelName)}` : (event.sessionId ? '関連セッションはこの記録内にありません' : 'セッションなしで達成');
+        row.innerHTML=`<span class="record-event-marker" aria-hidden="true">✓</span><div class="record-main"><div class="record-name">${escapeHtml(event.routineName)}</div><div class="record-time">${fmtTime(event.completedAt)} · ${event.routineKind==='cycle'?'周期タスク':'毎日タスク'} · ${escapeHtml(relation)}</div></div><div class="record-duration">達成</div>`;
+        recordList.appendChild(row);
+        return;
+      }
+      const s=entry.slice;
       const row=document.createElement('div');row.className='record-row';
       const active=getActive()?.id===s.sessionId;
       row.innerHTML=`${labelMarkerMarkup(displayLabelColor(s.labelColor),'record-marker label-symbol','label',s.labelName,s.labelMarkerIndex??getLabelMarkerIndex(s.labelId,s.labelColor))}<div class="record-main"><div class="record-name">${escapeHtml(labelPath(s.labelName,s.subLabelName))}${active?' · 計測中':''}</div><div class="record-time">${fmtTime(s.startAt)} — ${active && s.endAt>=Date.now()-1000?'進行中':fmtTime(s.endAt)}</div></div><div class="record-duration">${fmtDuration(s.endAt-s.startAt,true)}</div>`;
+      if (entry.events.length) {
+        const eventList=document.createElement('div');eventList.className='record-routine-events';
+        entry.events.sort((a,b)=>a.completedAt-b.completedAt).forEach(event=>{
+          const item=document.createElement('div');item.className='record-routine-event';
+          const time=document.createElement('time');time.className='record-routine-event-time';time.dateTime=new Date(event.completedAt).toISOString();time.textContent=fmtTime(event.completedAt);
+          const check=document.createElement('span');check.className='record-routine-event-check';check.setAttribute('aria-hidden','true');check.textContent='✓';
+          const name=document.createElement('span');name.className='record-routine-event-name';name.textContent=event.routineName;
+          const kind=document.createElement('span');kind.className='record-routine-event-kind';kind.textContent=event.routineKind==='cycle'?'周期':'日課';
+          item.append(time,check,name,kind);eventList.appendChild(item);
+        });
+        row.querySelector('.record-main').appendChild(eventList);
+      }
       recordList.appendChild(row);
     });
   }
@@ -6096,6 +6500,10 @@
       const value=Number(part.startAt);
       if(Number.isFinite(value)&&value>0&&value<earliest) earliest=value;
     }
+    for(const event of data.routines.events||[]) {
+      const value=Number(event.completedAt);
+      if(Number.isFinite(value)&&value>0&&value<earliest) earliest=value;
+    }
     return earliest===Infinity?todayKey():todayKey(new Date(earliest));
   }
   const analysisCalendarState = { active: '', year: 0, month: 0 };
@@ -6328,6 +6736,102 @@
     $('periodChartNote').textContent=hasProportionalColors?(mode==='all'?`記録済み全体をラベルごとの色で表示しています。各色は重複を除いた記録時間に占める割合です。${periodChartNote}`:`複数ラベルの色は、選択した合計時間に占める各ラベルの割合です。${periodChartNote}`):periodChartNote;
     $('periodTrendEmpty').textContent=!stats.days.length?'曜日・ラベル条件に該当する日がありません。条件または集計期間を変更してください。':mode==='selected'&&!tokens.length?'ラベル、サブラベル、または未記録時間を選択すると分析を表示します。':'この期間に該当する記録はありません。';
   }
+  function routineEventMeanTime(events) {
+    if (!events.length) return '—';
+    const period = Math.PI * 2;
+    let sin=0, cos=0;
+    for (const event of events) {
+      const date=new Date(event.completedAt);
+      const angle=(date.getHours()*60+date.getMinutes())/1440*period;
+      sin+=Math.sin(angle); cos+=Math.cos(angle);
+    }
+    if (Math.hypot(sin,cos) / events.length < 0.08) return '分散';
+    const angle=(Math.atan2(sin,cos)+period)%period;
+    const minutes=Math.round(angle/period*1440)%1440;
+    return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
+  }
+  function renderRoutineEventAnalytics() {
+    const disclosure=$('routineAnalyticsDetails');
+    if (!disclosure?.open) return;
+    const range=getSelectedAnalysisRange();
+    const weekdays=new Set(normalizeAnalysisWeekdays(analysisPrefs.weekdays));
+    const keys=new Set(range.keys.filter(key=>weekdays.has(parseDay(key).getDay())));
+    const events=(data.routines.events||[]).filter(event=>keys.has(todayKey(new Date(event.completedAt)))).sort((a,b)=>a.completedAt-b.completedAt);
+    const rangeHint=$('routineAnalyticsRange');
+    if (rangeHint) rangeHint.textContent=`集計期間：${trendDateLabel(range.startKey)}〜${trendDateLabel(range.endKey)} · 対象${keys.size.toLocaleString('ja-JP')}日 · ${getAnalysisWeekdayLabel()}。実際の達成日時で集計し、ラベル絞り込みは適用しません。`;
+    const kpis=$('routineAnalyticsKpis');
+    if (kpis) {
+      const taskCount=new Set(events.map(event=>event.routineId)).size;
+      const average=keys.size?events.length/keys.size:0;
+      kpis.replaceChildren();
+      [[`${events.length.toLocaleString('ja-JP')}回`,'達成イベント'],[`${taskCount.toLocaleString('ja-JP')}件`,'達成したタスク'],[average.toFixed(1)+'回','対象日あたり']].forEach(([value,label])=>{
+        const card=document.createElement('div');card.className='routine-analytics-kpi';
+        const small=document.createElement('small');small.textContent=label;
+        const strong=document.createElement('strong');strong.textContent=value;
+        card.append(small,strong);kpis.appendChild(card);
+      });
+    }
+    const hourCounts=Array(24).fill(0);
+    const weekdayCounts=Array(7).fill(0);
+    const taskMap=new Map();
+    for (const event of events) {
+      const date=new Date(event.completedAt);
+      hourCounts[date.getHours()]++;
+      weekdayCounts[date.getDay()]++;
+      const item=taskMap.get(event.routineId)||{name:event.routineName,events:[]};
+      if (!item.events.length || event.completedAt>=item.events[item.events.length-1].completedAt) item.name=event.routineName;
+      item.events.push(event);taskMap.set(event.routineId,item);
+    }
+    const hourHost=$('routineEventHourChart');
+    if (hourHost) {
+      hourHost.replaceChildren();
+      const max=Math.max(1,...hourCounts);
+      hourCounts.forEach((count,hour)=>{
+        const column=document.createElement('div');column.className='routine-event-hour-column';
+        const value=document.createElement('span');value.className='routine-event-hour-count';value.textContent=count?String(count):'';
+        const track=document.createElement('div');track.className='routine-event-hour-track';track.title=`${hour}時：${count}回`;
+        track.setAttribute('aria-label',`${hour}時 ${count}回`);
+        const fill=document.createElement('span');fill.className='routine-event-hour-fill';fill.style.height=`${count/max*100}%`;
+        track.appendChild(fill);
+        const label=document.createElement('span');label.className='routine-event-hour-label';label.textContent=hour%3===0?String(hour):'';
+        column.append(value,track,label);hourHost.appendChild(column);
+      });
+    }
+    const weekdayHost=$('routineEventWeekdayChart');
+    if (weekdayHost) {
+      weekdayHost.replaceChildren();
+      const max=Math.max(1,...weekdayCounts);
+      ['日','月','火','水','木','金','土'].forEach((day,index)=>{
+        const column=document.createElement('div');column.className='routine-event-weekday-column';
+        const count=document.createElement('span');count.className='routine-event-weekday-count';count.textContent=String(weekdayCounts[index]);
+        const track=document.createElement('div');track.className='routine-event-weekday-track';track.title=`${day}曜日：${weekdayCounts[index]}回`;
+        const fill=document.createElement('span');fill.className='routine-event-weekday-fill';fill.style.height=`${weekdayCounts[index]/max*100}%`;
+        track.appendChild(fill);
+        const label=document.createElement('span');label.className='routine-event-weekday-label';label.textContent=day;
+        column.append(count,track,label);weekdayHost.appendChild(column);
+      });
+    }
+    const taskHost=$('routineEventTaskList');
+    if (taskHost) {
+      taskHost.replaceChildren();
+      const tasks=[...taskMap.entries()].map(([id,item])=>({id,...item})).sort((a,b)=>b.events.length-a.events.length||a.name.localeCompare(b.name,'ja'));
+      if (!tasks.length) {
+        const empty=document.createElement('div');empty.className='analysis-empty';empty.textContent='この期間の日課達成記録はありません。';taskHost.appendChild(empty);
+      } else {
+        const max=tasks[0].events.length;
+        tasks.forEach(task=>{
+          const row=document.createElement('div');row.className='routine-event-task-row';
+          const name=document.createElement('div');name.className='routine-event-task-name';name.textContent=task.name;
+          const meta=document.createElement('div');meta.className='routine-event-task-meta';meta.textContent=`${task.events.length}回 · 平均 ${routineEventMeanTime(task.events)}`;
+          const meter=document.createElement('div');meter.className='routine-event-task-meter';
+          const fill=document.createElement('span');fill.style.width=`${task.events.length/max*100}%`;meter.appendChild(fill);
+          row.append(name,meta,meter);taskHost.appendChild(row);
+        });
+      }
+    }
+    const hint=$('routineAnalyticsSummaryHint');
+    if (hint) hint.textContent=events.length?`${events.length.toLocaleString('ja-JP')}回の達成記録 · ${trendDateLabel(range.startKey)}〜${trendDateLabel(range.endKey)}`:'この期間の達成記録はありません';
+  }
   let analysisRenderSequence = 0;
   async function renderAdvancedAnalytics() {
     if(!$('trendDetails')?.open) return;
@@ -6370,7 +6874,10 @@
     } catch (error) {
       if (isCurrent()) showToast(error?.message || '分析を更新できませんでした。');
     } finally {
-      if (isCurrent()) updateLoading(loadingToken, '分析を更新しました', 100);
+      if (isCurrent()) {
+        if ($('routineAnalyticsDetails')?.open) renderRoutineEventAnalytics();
+        updateLoading(loadingToken, '分析を更新しました', 100);
+      }
       finishLoading(loadingToken);
     }
   }
@@ -6419,7 +6926,8 @@
     const target = getAutoStopQuickEditTarget();
     if (!target || target.kind === 'paused') return;
     const candidate = new Date(toLocalDateTimeInput(Date.now() - offset * 60000)).getTime();
-    if (!isAutoStopCorrectionValid(target, candidate)) { showToast('この時刻には修正できません'); return; }
+    const quickAssessment=getAutoStopCorrectionAnalysis(target,candidate);
+    if (!quickAssessment.valid) { showToast(quickAssessment.message); return; }
     $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(item => { item.dataset.selected = item === button ? 'true' : 'false'; });
     $('autoStopReviewTime').value = toLocalDateTimeInput(candidate);
     syncDateTimePicker($('autoStopReviewTime'));
@@ -6429,12 +6937,22 @@
     $('autoStopQuickButtons').querySelectorAll('[data-quick-minutes]').forEach(item => { item.dataset.selected = 'false'; });
     updateAutoStopCorrectionPreview();
   });
+  $('autoStopConflictPanel').addEventListener('click',event=>{
+    const button=event.target.closest('[data-suggestion-field="end"]');
+    if(!button)return;
+    const value=Number(button.dataset.suggestionValue);
+    if(!Number.isFinite(value))return;
+    $('autoStopReviewTime').value=toLocalDateTimeInput(value);
+    syncDateTimePicker($('autoStopReviewTime'));
+    updateAutoStopCorrectionPreview();
+  });
   $('saveAutoStopReview').addEventListener('click', () => {
     const target = getAutoStopQuickEditTarget();
     const value = $('autoStopReviewTime').value;
     const newEndAt = value ? new Date(value).getTime() : NaN;
     if (!target || target.kind === 'paused' || !Number.isFinite(newEndAt)) { showToast('終了時刻を選択してください'); return; }
-    if (!isAutoStopCorrectionValid(target, newEndAt)) { showToast('開始時刻より前、現在より後、または他のセッションと重なる時刻には修正できません'); return; }
+    const timeAssessment=getAutoStopCorrectionAnalysis(target,newEndAt);
+    if (!timeAssessment.valid) { updateAutoStopCorrectionPreview(); showToast(timeAssessment.message); return; }
     const {session,kind,segmentIndex} = target;
     const segment = session.segments[segmentIndex];
     autoStopCorrectionUndo = {
@@ -6639,6 +7157,38 @@
   }
   function getTodayRoutineChecks(dayKey = routineDayKey()) {
     return data.routines.checks[dayKey] || {};
+  }
+  function createRoutineCompletionEvent(item, routineKind, dayKey, completedAt, cycleTokenId = null) {
+    const active = getActive();
+    return {
+      id:makeId(),
+      routineId:item.id,
+      routineName:item.text,
+      routineKind,
+      routineDayKey:dayKey,
+      completedAt,
+      sessionId:active?.id || null,
+      cycleTokenId
+    };
+  }
+  function setDailyRoutineCompletion(id, checked, dayKey, completedAt = Date.now()) {
+    const item = data.routines.items.find(entry => entry.id === id && entry.kind !== 'cycle');
+    if (!item) return false;
+    return commitRoutineMutation(() => {
+      const dayChecks = { ...(data.routines.checks[dayKey] || {}) };
+      if (checked) {
+        dayChecks[id] = true;
+        data.routines.checks[dayKey] = dayChecks;
+        // A daily item can have only one active completion per routine day.
+        data.routines.events = (data.routines.events || []).filter(event => !(event.routineKind === 'daily' && event.routineId === id && event.routineDayKey === dayKey));
+        data.routines.events.push(createRoutineCompletionEvent(item, 'daily', dayKey, completedAt));
+      } else {
+        delete dayChecks[id];
+        if (Object.keys(dayChecks).length) data.routines.checks[dayKey] = dayChecks;
+        else delete data.routines.checks[dayKey];
+        data.routines.events = (data.routines.events || []).filter(event => !(event.routineKind === 'daily' && event.routineId === id && event.routineDayKey === dayKey));
+      }
+    });
   }
   function pruneRoutineCheckHistory() {
     const checks = data.routines.checks;
@@ -6932,12 +7482,16 @@
       const target = data.routines.items.find(entry => entry.id === id);
       if (!target || target.kind !== 'cycle') throw new Error('周期タスクが見つかりません。');
       const lastExpiry = target.stockTokens.reduce((max,token) => Math.max(max,token.expiresAt), now);
-      target.stockTokens.push({id:makeId(),expiresAt:Math.max(now,lastExpiry)+interval});
+      const cycleTokenId = makeId();
+      target.stockTokens.push({id:cycleTokenId,expiresAt:Math.max(now,lastExpiry)+interval});
+      data.routines.events.push(createRoutineCompletionEvent(target, 'cycle', routineDayKey(new Date(now)), now, cycleTokenId));
     });
     if (saved) {
       renderRoutineChecklist();
+      if (selectedDay === todayKey(new Date(now))) renderOverview();
+      if ($('routineAnalyticsDetails')?.open) renderRoutineEventAnalytics();
       scheduleRoutineMidnightRefresh();
-      showToast('実行完了を記録しました（ストック＋1回）');
+      showToast('実行完了を記録しました（達成時刻も保存しました）');
     }
   }
   function addCycleQuota(id) {
@@ -7439,10 +7993,13 @@
     if (refreshRoutineForNewDay()) return;
     const id = input.dataset.routineCheck;
     if (!data.routines.items.some(item => item.id === id)) { renderRoutineChecklist(); return; }
-    const checks = { ...getTodayRoutineChecks() };
-    if (input.checked) checks[id] = true; else delete checks[id];
-    saveRoutineChecks(checks, routineRenderedDayKey);
+    const completedAt = Date.now();
+    const saved = setDailyRoutineCompletion(id, input.checked, routineRenderedDayKey, completedAt);
     renderRoutineChecklist();
+    if (saved) {
+      if (selectedDay === todayKey(new Date(completedAt))) renderOverview();
+      if ($('routineAnalyticsDetails')?.open) renderRoutineEventAnalytics();
+    }
   });
   $('routineList')?.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target : null;
@@ -7478,7 +8035,7 @@
       const id = remove.dataset.routineDelete;
       const item = data.routines.items.find(entry => entry.id === id);
       if (!item) return;
-      const confirmed = await showConfirmDialog(`「${item.text}」を日課から削除します。\n過去のチェック履歴も削除されます。`, '日課を削除しますか？');
+      const confirmed = await showConfirmDialog(`「${item.text}」を日課から削除します。\n日々のチェック状態は削除されますが、過去の達成イベントはタイムテーブルと分析に残ります。`, '日課を削除しますか？');
       if (!confirmed) return;
       const saved = commitRoutineMutation(() => {
         data.routines.items = data.routines.items.filter(entry => entry.id !== id);
@@ -7657,6 +8214,9 @@
   });
   $('analysisSettingsDetails').addEventListener('toggle', () => {
     if (!$('analysisSettingsDetails').open) closeAnalysisCalendar();
+  });
+  $('routineAnalyticsDetails')?.addEventListener('toggle', () => {
+    if ($('routineAnalyticsDetails')?.open) renderRoutineEventAnalytics();
   });
   $('analysisPeriod').addEventListener('change', () => { closeAnalysisCalendar(); analysisPrefs.period=$('analysisPeriod').value; if(analysisPrefs.period==='custom') normalizeCustomRange(); saveAnalysisPrefs(); renderAdvancedAnalytics(); });
   document.querySelector('.analysis-weekday-presets')?.addEventListener('click', event => {
@@ -7999,9 +8559,9 @@
       if (processAutoStopExpiry()) renderAll();
       syncRuntimeSettings();
       const plan=await buildSessionMergePlan(parsed,(percent,detail)=>updateLoading(loadingToken,detail,percent));
-      if(!plan.added) {
+      if(!plan.added && !plan.routineEventsAdded) {
         const details=[`重複 ${plan.duplicateCount}件`, `実行中・一時停止中のため対象外 ${plan.activeSkipped}件`].join('／');
-        showToast(`追加できる新しいセッションはありません（${details}）`);
+        showToast(`追加できる新しいセッション・日課達成記録はありません（${details}）`);
         return;
       }
       const summary=[
@@ -8010,6 +8570,7 @@
         `実行中・一時停止中で対象外：${plan.activeSkipped}件`,
         `追加するラベル：${plan.labelsAdded}個`,
         `追加するサブラベル：${plan.subLabelsAdded}個`,
+        `追加する日課達成記録：${plan.routineEventsAdded || 0}件`,
         plan.autoClosedActive ? `特例：この端末の「${labelPath(plan.autoClosedActive.labelName, plan.autoClosedActive.subLabelName)}」を ${fmtDateLong(todayKey(new Date(plan.autoClosedActive.endedAt)))} ${fmtTime(plan.autoClosedActive.endedAt)} で自動終了` : '',
         plan.autoClosedActive ? `切り忘れとして除外する時間：約 ${fmtDuration(plan.autoClosedActive.discardedAfterCutoff)}` : '',
         plan.idConflictCount ? `同じIDで内容が異なる記録：${plan.idConflictCount}件（この端末の内容を維持）` : ''
@@ -8018,7 +8579,7 @@
         ? `この端末で計測中の「${labelPath(plan.autoClosedActive.labelName, plan.autoClosedActive.subLabelName)}」は、別端末の最初のセッション開始時刻で終了します。その時刻より後の計測区間は破棄されます。`
         : 'この端末の計測中セッションは変更しません。';
       finishLoading(loadingToken);
-      const confirmed = await showConfirmDialog(`別端末の記録を現在のデータに合成します。\n\nファイル：${file.name}\n\n${summary}\n\n${activeMergeNotice}\n日課・チェック履歴・テーマ・分析設定はこの端末の内容を維持します。合成を実行しますか？`, '別端末の記録を合成しますか？', '合成する');
+      const confirmed = await showConfirmDialog(`別端末の記録を現在のデータに合成します。\n\nファイル：${file.name}\n\n${summary}\n\n${activeMergeNotice}\nこの端末の日課設定・チェック状態・リセット時刻は維持し、日課の達成イベントは重複を除いて合成します。テーマ・分析設定もこの端末の内容を維持します。合成を実行しますか？`, '別端末の記録を合成しますか？', '合成する');
       if(!confirmed) return;
       const saveToken=startLoading('別端末の記録を合成しています','データを保存しています',96);
       activeLoadingToken=saveToken;
@@ -8036,7 +8597,7 @@
       const autoClosedText = plan.autoClosedActive
         ? `／計測中の「${labelPath(plan.autoClosedActive.labelName, plan.autoClosedActive.subLabelName)}」を ${fmtTime(plan.autoClosedActive.endedAt)} で自動終了`
         : '';
-      const doneText=`別端末の記録を合成しました（${plan.added}件追加／${plan.duplicateCount}件重複除外${autoClosedText}）`;
+      const doneText=`別端末の記録を合成しました（セッション ${plan.added}件／日課達成 ${plan.routineEventsAdded || 0}件追加／${plan.duplicateCount}件重複除外${autoClosedText}）`;
       updateLoading(saveToken,'合成が完了しました',100);
       showToast(doneText);
       finishLoading(saveToken);
@@ -8058,7 +8619,21 @@
   const maintenanceEntryButton = $('maintenanceEntryBtn');
   const maintenanceSearchOverlay = $('maintenanceSearchOverlay');
   const MAINTENANCE_SEARCH_INDEX = Object.freeze(['DAYLOG-VAULT-EDIT-7F3A9C21']);
+  // v192: remember successful maintenance-code entry on this app origin.
+  // v193: record routine completions as timestamped events for the timetable and analytics.
+  // Store only an unlocked flag, never the entered code itself. This is a
+  // convenience gate, not a security boundary; clearing site data resets it.
+  const MAINTENANCE_ENTRY_ACCESS_KEY = 'daylog.maintenance-entry-unlocked.v1';
+  function hasPersistedMaintenanceEntryAccess() {
+    try { return window.localStorage.getItem(MAINTENANCE_ENTRY_ACCESS_KEY) === '1'; }
+    catch (_) { return false; }
+  }
+  function persistMaintenanceEntryAccess() {
+    try { window.localStorage.setItem(MAINTENANCE_ENTRY_ACCESS_KEY, '1'); return true; }
+    catch (_) { return false; }
+  }
   function revealMaintenanceEntryButton() { maintenanceEntryButton.hidden=false; }
+  if (hasPersistedMaintenanceEntryAccess()) revealMaintenanceEntryButton();
   const maintenanceScreen = $('maintenanceScreen');
   const appShell = document.querySelector('.app-shell');
   let maintenanceSelectedSessionId = '';
@@ -8139,7 +8714,13 @@
     event.preventDefault();
     const query=$('maintenanceCodeQuery').value.trim().toUpperCase();
     if(MAINTENANCE_SEARCH_INDEX.includes(query)){
-      maintenanceSearchIndex.classList.add('visually-hidden');revealMaintenanceEntryButton();closeMaintenanceCodeSearch();showToast('保守用コードを確認しました。');
+      maintenanceSearchIndex.classList.add('visually-hidden');
+      revealMaintenanceEntryButton();
+      const remembered=persistMaintenanceEntryAccess();
+      closeMaintenanceCodeSearch();
+      showToast(remembered
+        ? '保守用コードを確認しました。次回起動後もデータ編集ボタンを表示します。'
+        : '保守用コードを確認しました。今回は表示しますが、保存できないため次回起動時は再入力が必要です。');
     } else { showToast('一致するインデックスコードがありません。'); }
   });
   $('maintenanceSearchClose').addEventListener('click',closeMaintenanceCodeSearch);
@@ -8366,6 +8947,8 @@
     $('maintenanceEditForm').hidden=true;$('maintenanceEditEmpty').hidden=false;
     $('maintenanceEditStatus').textContent='未選択';
     $('maintenanceUndoBox').hidden=true;
+    $('maintenanceTimeValidation').hidden=true;
+    $('maintenanceSaveBtn').disabled=false;
     updateMaintenanceDraftIndicator();
     renderMaintenanceList();
   }
@@ -8386,6 +8969,7 @@
     $('maintenanceUndoBox').hidden=!(maintenanceUndoSnapshot&&maintenanceUndoSnapshot.sessionId===session.id);
     maintenanceDraftBaseline=maintenanceDraftSignature();
     updateMaintenanceDraftIndicator();
+    updateMaintenanceTimeValidation();
     renderMaintenanceList();
     setMaintenanceMobilePane('edit',{focusPanel:true});
   }
@@ -8412,24 +8996,72 @@
     renderAll();
     maintenanceEntryButton.focus({preventScroll:true});
   }
-  function validateMaintenanceTimeChange(targetSession, candidateSegments) {
-    const now=Date.now();
-    if(!candidateSegments.length||candidateSegments.length>MAX_SEGMENTS_PER_SESSION)return '時間区間の数が正しくありません。';
-    let previousEnd=-Infinity;
-    for(const [index,part] of candidateSegments.entries()) {
-      if(!Number.isFinite(part.startAt)||!Number.isFinite(part.endAt)||part.startAt<=0||part.endAt<part.startAt)return `${index+1}区間目の開始・終了日時を確認してください。`;
-      if(part.startAt<previousEnd)return '休止区間を含む時刻の順序が逆転しています。';
-      if(part.endAt>now+60000)return '未来の時刻は保存できません。';
-      previousEnd=part.endAt;
+  function updateMaintenanceTimeValidation() {
+    const panel=$('maintenanceTimeValidation');
+    const saveButton=$('maintenanceSaveBtn');
+    if(!maintenanceSelectedSessionId || $('maintenanceEditForm').hidden) {
+      setDateTimePickerValidationState($('maintenanceStartAt'),false);
+      setDateTimePickerValidationState($('maintenanceEndAt'),false);
+      panel.hidden=true; saveButton.disabled=false; return;
     }
-    for(const other of data.sessions) {
-      if(other.id===targetSession.id)continue;
-      for(const a of candidateSegments) for(const b of (other.segments||[])) {
-        const bEnd=Number.isFinite(b.endAt)?b.endAt:(other.status==='running'?now:b.startAt);
-        if(Math.max(a.startAt,b.startAt)<Math.min(a.endAt,bEnd))return `「${labelPath(other.labelName,other.subLabelName)}」の記録と時間が重なります。`;
+    const original=data.sessions.find(item=>item.id===maintenanceSelectedSessionId&&item.status==='done');
+    const startText=$('maintenanceStartAt').value;
+    const endText=$('maintenanceEndAt').value;
+    const startAt=startText?new Date(startText).getTime():NaN;
+    const endAt=endText?new Date(endText).getTime():NaN;
+    panel.replaceChildren();
+    if(!original || !Number.isFinite(startAt) || !Number.isFinite(endAt)) {
+      panel.hidden=false; panel.dataset.state='incomplete';
+      const title=document.createElement('div'); title.className='time-validation-heading'; title.textContent='日時を確認してください';
+      const detail=document.createElement('span'); detail.textContent=!original?'編集対象の記録が見つかりません。一覧から選び直してください。':'開始日時と終了日時の両方を入力すると、重複を確認できます。';
+      panel.append(title,detail);
+      setDateTimePickerValidationState($('maintenanceStartAt'),false);
+      setDateTimePickerValidationState($('maintenanceEndAt'),false);
+      saveButton.disabled=true; return;
+    }
+    const candidateSegments=original.segments.map(part=>({...part}));
+    candidateSegments[0].startAt=startAt;
+    candidateSegments[candidateSegments.length-1].endAt=endAt;
+    const analysis=inspectSessionTimeCandidate(original,candidateSegments);
+    setDateTimePickerValidationState($('maintenanceStartAt'),!analysis.valid);
+    setDateTimePickerValidationState($('maintenanceEndAt'),!analysis.valid);
+    panel.hidden=false; panel.dataset.state=analysis.valid?'valid':(analysis.conflicts.length?'conflict':'invalid');
+    if(analysis.valid) {
+      const title=document.createElement('div'); title.className='time-validation-heading'; title.textContent='時間の重複はありません';
+      const detail=document.createElement('span'); detail.textContent='この日時なら保存できます。途中の休止区間も維持されます。';
+      panel.append(title,detail); saveButton.disabled=false; return;
+    }
+    const title=document.createElement('div'); title.className='time-validation-heading'; title.textContent=analysis.issue==='conflict'?'ほかの記録と時間が重なっています':'日時の組み合わせを確認してください';
+    const detail=document.createElement('span'); detail.textContent=analysis.message;
+    panel.append(title,detail);
+    if(analysis.conflicts.length) {
+      const suggestions=findSessionTimeSuggestions(original,candidateSegments,analysis,['start','end']);
+      const list=document.createElement('div'); list.className='time-validation-conflicts';
+      for(const conflict of analysis.conflicts.slice(0,4)) {
+        const item=document.createElement('div'); item.className='time-validation-conflict';
+        const name=document.createElement('strong'); name.textContent=conflict.label;
+        const times=document.createElement('span'); times.textContent=`対象${conflict.candidateIndex+1}区間目 · 相手の記録 ${formatTimeConflictPoint(conflict.startAt)}〜${formatTimeConflictPoint(conflict.endAt)} · 重複 ${formatTimeConflictPoint(conflict.overlapStartAt)}〜${formatTimeConflictPoint(conflict.overlapEndAt)}（${fmtDuration(conflict.overlapMs)}）`;
+        item.append(name,times); list.appendChild(item);
+      }
+      panel.appendChild(list);
+      if(suggestions.length) {
+        const actions=document.createElement('div'); actions.className='time-validation-suggestions';
+        const caption=document.createElement('span'); caption.className='time-validation-suggestions-label'; caption.textContent='重複を避ける候補'; actions.appendChild(caption);
+        for(const suggestion of suggestions) {
+          const button=document.createElement('button'); button.type='button'; button.className='time-validation-suggestion'; button.textContent=suggestion.label;
+          button.dataset.suggestionField=suggestion.field; button.dataset.suggestionValue=String(suggestion.value); actions.appendChild(button);
+        }
+        panel.appendChild(actions);
+      } else {
+        const hasMiddleConflict=analysis.conflicts.some(conflict=>conflict.candidateIndex!==0&&conflict.candidateIndex!==candidateSegments.length-1);
+        const note=document.createElement('span');
+        note.textContent=hasMiddleConflict
+          ? '重複は途中の区間にあります。この画面では途中区間を変更できないため、別の記録も含めて時刻を確認してください。'
+          : 'この候補だけでは重複を解消できません。開始日時と終了日時を調整してください。';
+        panel.appendChild(note);
       }
     }
-    return '';
+    saveButton.disabled=true;
   }
   function commitMaintenanceSnapshot(candidate, successMessage) {
     const normalized=normalizeData(candidate,{strict:true});
@@ -8439,6 +9071,18 @@
     renderAll();updateMaintenanceSummary();renderMaintenanceList();
     showToast(successMessage);return true;
   }
+  $('maintenanceTimeValidation').addEventListener('click',event=>{
+    const button=event.target.closest('[data-suggestion-field][data-suggestion-value]');
+    if(!button)return;
+    const field=button.dataset.suggestionField;
+    const id=field==='start'?'maintenanceStartAt':field==='end'?'maintenanceEndAt':'';
+    const value=Number(button.dataset.suggestionValue);
+    if(!id||!Number.isFinite(value))return;
+    $(id).value=toLocalDateTimeInput(value);
+    syncDateTimePicker($(id));
+    updateMaintenanceDraftIndicator();
+    updateMaintenanceTimeValidation();
+  });
   $('maintenanceEntryBtn').addEventListener('click',enterMaintenanceScreen);
   $('maintenanceCloseBtn').addEventListener('click',exitMaintenanceScreen);
   $('maintenanceMobileTabs').addEventListener('click',event=>{
@@ -8456,6 +9100,10 @@
   ['maintenanceLabelSelect','maintenanceSubLabelSelect','maintenanceStartAt','maintenanceEndAt'].forEach(id=>{
     $(id).addEventListener('input',updateMaintenanceDraftIndicator);
     $(id).addEventListener('change',updateMaintenanceDraftIndicator);
+  });
+  ['maintenanceStartAt','maintenanceEndAt'].forEach(id=>{
+    $(id).addEventListener('input',updateMaintenanceTimeValidation);
+    $(id).addEventListener('change',updateMaintenanceTimeValidation);
   });
   const maintenanceViewport=$('maintenanceMobileViewport');
   maintenanceViewport.addEventListener('pointerdown',event=>{
@@ -8517,8 +9165,8 @@
     const nextSegments=target.segments.map(part=>({...part}));
     nextSegments[0].startAt=startAt;
     nextSegments[nextSegments.length-1].endAt=endAt;
-    const problem=validateMaintenanceTimeChange(original,nextSegments);
-    if(problem){showToast(problem);return;}
+    const timeAssessment=inspectSessionTimeCandidate(original,nextSegments);
+    if(!timeAssessment.valid){updateMaintenanceTimeValidation();showToast(timeAssessment.message);return;}
     target.segments=nextSegments;
     target.createdAt=startAt;
     target.endedAt=Math.max(...nextSegments.map(part=>part.endAt));
