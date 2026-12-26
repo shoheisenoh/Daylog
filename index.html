@@ -1,4 +1,4 @@
-<!-- DAYLOG v194: unified time-overlap validation and guided correction UI. -->
+<!-- DAYLOG v195: daily routine consecutive-completion streaks. -->
 <!doctype html>
 <html lang="ja">
 <head>
@@ -578,8 +578,12 @@
   .routine-checkmark svg { width: 14px; height: 14px; opacity: 0; transform: scale(.7); transition: opacity .14s ease, transform .14s ease; }
   .routine-checkbox:checked + .routine-checkmark svg { opacity: 1; transform: scale(1); }
   .routine-checkbox:focus-visible + .routine-checkmark { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .routine-task-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
   .routine-task-text { min-width: 0; color: var(--ink); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+  .routine-daily-streak { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--muted); font-size: 8px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .routine-daily-streak .routine-flame-icon { width: 11px; height: 11px; flex: 0 0 11px; }
   .routine-item.is-done .routine-task-text { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .routine-item.is-done .routine-daily-streak { color: var(--routine-done); }
   .routine-item-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
   .routine-action { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; }
   .routine-action:active { background: var(--surface-2); color: var(--accent-strong); }
@@ -7158,6 +7162,49 @@
   function getTodayRoutineChecks(dayKey = routineDayKey()) {
     return data.routines.checks[dayKey] || {};
   }
+  function routineDayOrdinal(dayKey) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey || ''));
+    if (!match) return NaN;
+    const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+    const time = Date.UTC(year, month - 1, day);
+    const date = new Date(time);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return NaN;
+    return Math.floor(time / ROUTINE_DAY_MS);
+  }
+  function buildDailyRoutineStreaks(dayKey, dailyItems) {
+    const daysByRoutine = new Map(dailyItems.map(item => [item.id, new Set()]));
+    const checks = data.routines.checks || {};
+    Object.entries(checks).forEach(([checkedDay, dayChecks]) => {
+      if (!isPlainObject(dayChecks)) return;
+      Object.entries(dayChecks).forEach(([routineId, checked]) => {
+        const days = daysByRoutine.get(routineId);
+        if (checked === true && days && Number.isFinite(routineDayOrdinal(checkedDay))) days.add(routineDayOrdinal(checkedDay));
+      });
+    });
+    (data.routines.events || []).forEach(event => {
+      if (event?.routineKind !== 'daily') return;
+      const days = daysByRoutine.get(event.routineId);
+      const ordinal = routineDayOrdinal(event.routineDayKey);
+      if (days && Number.isFinite(ordinal)) days.add(ordinal);
+    });
+    const todayOrdinal = routineDayOrdinal(dayKey);
+    const summaries = new Map();
+    daysByRoutine.forEach((daySet, routineId) => {
+      const sortedDays = [...daySet].sort((a,b) => a-b);
+      let best = 0, run = 0, previous = null;
+      sortedDays.forEach(ordinal => {
+        run = previous === ordinal - 1 ? run + 1 : 1;
+        if (run > best) best = run;
+        previous = ordinal;
+      });
+      // An unfinished current routine day does not break the streak until its next reset.
+      let cursor = daySet.has(todayOrdinal) ? todayOrdinal : todayOrdinal - 1;
+      let current = 0;
+      while (daySet.has(cursor)) { current++; cursor--; }
+      summaries.set(routineId, { current, best });
+    });
+    return summaries;
+  }
   function createRoutineCompletionEvent(item, routineKind, dayKey, completedAt, cycleTokenId = null) {
     const active = getActive();
     return {
@@ -7295,6 +7342,7 @@
     const dailyItems = items.filter(item => item.kind !== 'cycle');
     const cycleItems = items.filter(item => item.kind === 'cycle');
     const checks = getTodayRoutineChecks(dayKey);
+    const dailyStreaks = buildDailyRoutineStreaks(dayKey, dailyItems);
     const { dailyDone, cycleDone, done, dailyTotal, cycleTotal, totalItems, percent } = calculateRoutineAchievement(dailyItems, cycleItems, checks);
     const pendingDaily = Math.max(0, dailyTotal - dailyDone);
     const pendingCycle = Math.max(0, cycleTotal - cycleDone);
@@ -7347,7 +7395,8 @@
         row.dataset.routineId = item.id;
         if (!isCycle) {
           row.setAttribute('aria-label', `${item.text}、${checked ? '完了' : '未完了'}`);
-          row.innerHTML = `<label class="routine-check-label"><input class="routine-checkbox" type="checkbox" data-routine-check="${escapeHtml(item.id)}" ${checked ? 'checked' : ''}><span class="routine-checkmark" aria-hidden="true">${svgIconMarkup('check','ui-icon')}</span><span class="routine-task-text">${escapeHtml(item.text)}</span></label><span class="routine-status ${checked ? 'routine-status-done' : 'routine-status-pending'}">${checked ? '✓ 完了' : '未完了'}</span>`;
+          const streak = dailyStreaks.get(item.id) || { current:0, best:0 };
+          row.innerHTML = `<label class="routine-check-label"><input class="routine-checkbox" type="checkbox" data-routine-check="${escapeHtml(item.id)}" ${checked ? 'checked' : ''}><span class="routine-checkmark" aria-hidden="true">${svgIconMarkup('check','ui-icon')}</span><span class="routine-task-copy"><span class="routine-task-text">${escapeHtml(item.text)}</span><small class="routine-daily-streak" aria-label="現在の連続記録 ${streak.current}日、最長 ${streak.best}日">${routineFlameSvgMarkup()}<span>連続 ${streak.current}日</span><span aria-hidden="true">·</span><span>最長 ${streak.best}日</span></small></span></label><span class="routine-status ${checked ? 'routine-status-done' : 'routine-status-pending'}">${checked ? '✓ 完了' : '未完了'}</span>`;
         } else {
           const maxStock = Math.max(1, maxRoutineStock(item.targetCount));
           const stock = Math.max(0, Math.min(maxStock, Number.isFinite(item.stockTokens?.length) ? item.stockTokens.length : 0));

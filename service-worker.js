@@ -1,8 +1,9 @@
-const CACHE_NAME = 'daylog-time-overlap-guided-correction-v194';
+const CACHE_NAME = 'daylog-daily-routine-consecutive-streak-v195';
 const CACHE_PREFIX = 'daylog-complete-';
 // Older DAYLOG builds used different names. Delete only these known cache IDs;
 // Cache Storage is origin-wide, so a broad 'daylog-' prefix could affect another app.
 const LEGACY_DAYLOG_CACHES = new Set([
+  'daylog-time-overlap-guided-correction-v194',
   'daylog-routine-completion-timetable-analytics-v193',
   'daylog-maintenance-search-index-persistent-unlock-v192',
   'daylog-maintenance-record-list-stability-v191',
